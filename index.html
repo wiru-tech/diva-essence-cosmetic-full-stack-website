@@ -1,0 +1,513 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diva Essence | Luxury Beauty Store</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'styles.css' %}" />
+  </head>
+  <body>
+    <script>
+      (function() {
+        const catalogItems = [
+          {% for product in products %}
+          {
+            id: "{{ product.slug }}",
+            name: "{{ product.name|escapejs }}",
+            adminCategory: "{{ product.category.name|escapejs }}",
+            section: "{{ product.section|escapejs }}",
+            category: "{{ product.category.name|escapejs }}",
+            price: {{ product.price }},
+            salePrice: {% if product.sale_price %}{{ product.sale_price }}{% else %}null{% endif %},
+            stock: {{ product.stock }},
+            image: "{% if product.image %}{% if 'assets/user-images' in product.image.name %}{% static product.image.name %}{% else %}{{ product.image.url }}{% endif %}{% else %}/static/assets/user-images/images website__skin care items.jpg{% endif %}",
+            description: "{{ product.description|escapejs }}",
+            badge: "{{ product.badge|escapejs }}",
+            deleted: false
+          }{% if not forloop.last %},{% endif %}
+          {% endfor %}
+          {% if products and deleted_products %},{% endif %}
+          {% for del_name in deleted_products %}
+          {
+            name: "{{ del_name|escapejs }}",
+            deleted: true
+          }{% if not forloop.last %},{% endif %}
+          {% endfor %}
+        ];
+        
+        localStorage.setItem('divaAdminCatalog', JSON.stringify(catalogItems));
+
+        {% if user.is_authenticated %}
+        localStorage.setItem('divaUser', JSON.stringify({
+          name: "{{ user.first_name|default:user.username|escapejs }}",
+          email: "{{ user.email|escapejs }}"
+        }));
+        {% else %}
+        localStorage.removeItem('divaUser');
+        {% endif %}
+
+        const originalSetItem = localStorage.setItem;
+        localStorage.setItem = function(key, value) {
+          originalSetItem.apply(this, arguments);
+          if (key === 'divaOrders') {
+            syncOrdersToServer(value);
+          } else if (key === 'divaUser') {
+            syncUserToServer(value);
+          }
+        };
+
+        function syncOrdersToServer(ordersJson) {
+          fetch('/api/sync-orders/', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: ordersJson
+          }).catch(err => console.error("Error syncing orders:", err));
+        }
+
+        function syncUserToServer(userJson) {
+          if (!userJson || userJson === 'null') {
+            fetch('/api/logout/', {
+              method: 'POST',
+              headers: {
+                'X-CSRFToken': '{{ csrf_token }}'
+              }
+            });
+            return;
+          }
+          const userObj = JSON.parse(userJson);
+          const pwdInput = document.querySelector('[data-login-form] input[name="password"]');
+          const pwd = pwdInput ? pwdInput.value : '';
+          fetch('/api/login-register/', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: JSON.stringify({
+              name: userObj.name,
+              email: userObj.email,
+              password: pwd
+            })
+          });
+        }
+      })();
+    </script>
+    <header class="site-header">
+      <nav class="navbar" aria-label="Primary navigation">
+        <a class="logo nav-link" href="#home" data-page="home" aria-label="Diva Essence home">
+          <span class="logo-mark">DE</span>
+          <span>Diva Essence</span>
+        </a>
+        <button class="menu-toggle icon-button" type="button" aria-label="Open menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <div class="nav-menu">
+          <a class="nav-link active" href="#home" data-page="home">Home</a>
+          <a class="nav-link" href="#reviews" data-page="reviews">Reviews</a>
+          <a class="nav-link" href="#haircare" data-page="haircare">Haircare</a>
+          <a class="nav-link" href="#skincare" data-page="skincare">Skincare</a>
+          <a class="nav-link" href="#makeup" data-page="makeup">Makeup</a>
+          <a class="nav-link" href="#perfumes" data-page="perfumes">Perfumes</a>
+          <a class="nav-link" href="#orders" data-page="orders">My Orders</a>
+          <button class="cart-link nav-action" type="button" data-cart-open aria-label="Open cart">
+            <span>Cart</span>
+            <span class="cart-badge" data-cart-count>0</span>
+          </button>
+        </div>
+        <div class="nav-tools">
+          <button class="login-pill" type="button" data-login-jump>
+            <span data-login-label>Login</span>
+          </button>
+          <button class="theme-toggle" type="button" aria-label="Toggle light or dark mode">
+            <span class="toggle-track"><span class="toggle-thumb"></span></span>
+          </button>
+          <button class="cart-icon icon-button" type="button" data-cart-open aria-label="Open cart">
+            <span aria-hidden="true">🛒</span>
+            <span class="cart-badge" data-cart-count>0</span>
+          </button>
+        </div>
+      </nav>
+    </header>
+
+    <main>
+      <section class="page active" id="home" data-page-panel="home">
+        <section class="hero">
+          <div class="hero-bg" aria-hidden="true">
+            <video class="hero-video" autoplay muted loop playsinline preload="metadata">
+              <source src="{% static 'assets/user-images/video/video1.mp4' %}" type="video/mp4" />
+            </video>
+          </div>
+          <div class="hero-copy reveal">
+            <p class="eyebrow">Luxury beauty atelier</p>
+            <h1>Diva Essence</h1>
+            <p class="hero-tagline">Enhancing Your Natural Glow with Luxury Care</p>
+            <div class="hero-actions">
+              <a class="button primary nav-link" href="#skincare" data-page="skincare">Shop Now</a>
+              <a class="button ghost" href="#categories">Explore Categories</a>
+            </div>
+          </div>
+          <div class="hero-stage reveal">
+            <div class="floating-card hero-product perfume">
+              <img src="{% static 'assets/user-images/images website__dior perfume.jpg' %}" alt="Dior perfume bottle" />
+            </div>
+            <div class="floating-card hero-product cream">
+              <img src="{% static 'assets/user-images/images website__joseon skin care.jpg' %}" alt="Beauty of Joseon skincare product" />
+            </div>
+            <div class="floating-card hero-product makeup">
+              <img src="{% static 'assets/user-images/images website__miss rose beige 1 foundation.jpeg' %}" alt="Miss Rose foundation product" />
+            </div>
+          </div>
+        </section>
+
+        <section class="ticker" aria-label="Featured product carousel">
+          <div class="ticker-track" data-showcase></div>
+        </section>
+
+        <section class="essence-journey reveal">
+          <div class="journey-collage" aria-label="Diva Essence beauty moments">
+            <img class="journey-img main" src="{% static 'assets/user-images/images website__skin care items.jpg' %}" alt="Skincare essentials set" />
+            <img class="journey-img top" src="{% static 'assets/user-images/images website__hudas pink fly lipstick.jpeg' %}" alt="Huda pink lipstick" />
+            <img class="journey-img bottom" src="{% static 'assets/user-images/images website__coconut oil haircare.jpg' %}" alt="Coconut hair oil" />
+            <div class="journey-seal">
+              <span>DE</span>
+              <small>Luxury Glow</small>
+            </div>
+          </div>
+          <div class="journey-copy">
+            <p class="eyebrow">About Diva Essence</p>
+            <h2>Your Journey to Effortless Elegance</h2>
+            <p>
+              Diva Essence curates soft-glam beauty rituals for women who love luminous skin,
+              polished hair, graceful fragrance, and makeup that feels quietly luxurious.
+            </p>
+            <div class="journey-stats" aria-label="Diva Essence highlights">
+              <div>
+                <strong>24+</strong>
+                <span>Luxury picks</span>
+              </div>
+              <div>
+                <strong>2500+</strong>
+                <span>Happy clients</span>
+              </div>
+              <div>
+                <strong>89%</strong>
+                <span>Satisfaction</span>
+              </div>
+            </div>
+            <a class="button small nav-link" href="#skincare" data-page="skincare">Start Your Ritual</a>
+          </div>
+        </section>
+
+        <section class="category-strip" id="categories">
+          <article class="category-panel reveal">
+            <img src="{% static 'assets/user-images/images website__mac red matte lipstick.jpeg' %}" alt="MAC red matte lipstick" />
+            <div>
+              <p class="eyebrow">Color ritual</p>
+              <h2>Makeup that catches the light</h2>
+              <p>Soft-focus complexion, satin lips, and sculpted eyes in a curated luxury edit.</p>
+              <a class="button small nav-link" href="#makeup" data-page="makeup">Makeup</a>
+            </div>
+          </article>
+          <article class="category-panel reverse reveal">
+            <img src="{% static 'assets/user-images/images website__face serums.jpg' %}" alt="Face serum skincare products" />
+            <div>
+              <p class="eyebrow">Daily radiance</p>
+              <h2>Skincare with a velvet finish</h2>
+              <p>Layer gentle cleansers, polished scrubs, and replenishing masks for a healthy glow.</p>
+              <a class="button small nav-link" href="#skincare" data-page="skincare">Skincare</a>
+            </div>
+          </article>
+          <article class="category-panel haircare-feature reveal">
+            <div class="category-3d-scene" aria-hidden="true">
+              <div class="mini-product bottle-tall"></div>
+              <div class="mini-product bottle-round"></div>
+              <div class="mini-product serum-drop"></div>
+            </div>
+            <img src="{% static 'assets/user-images/images website__tresemme shampo.jpg' %}" alt="Tresemme shampoo bottle" />
+            <div>
+              <p class="eyebrow">Silk hair ritual</p>
+              <h2>Haircare for glossy movement</h2>
+              <p>Discover shampoos, conditioners, and shine serums designed for soft salon polish.</p>
+              <a class="button small nav-link" href="#haircare" data-page="haircare">Haircare</a>
+            </div>
+          </article>
+          <article class="category-panel reveal">
+            <img src="{% static 'assets/user-images/images website__zara perfume.jpg' %}" alt="Zara perfume bottle" />
+            <div>
+              <p class="eyebrow">Signature aura</p>
+              <h2>Perfumes with quiet drama</h2>
+              <p>Build an intimate fragrance wardrobe from floral musks to ambered evening notes.</p>
+              <a class="button small nav-link" href="#perfumes" data-page="perfumes">Perfumes</a>
+            </div>
+          </article>
+        </section>
+      </section>
+
+      <section class="page product-page" id="haircare" data-page-panel="haircare">
+        <div class="page-heading">
+          <p class="eyebrow">Haircare</p>
+          <h1>Gloss, strength, and salon-soft movement</h1>
+          <div class="filters" data-filter-group="haircare"></div>
+        </div>
+        <div class="product-grid" data-product-grid="haircare"></div>
+      </section>
+
+      <section class="page product-page" id="skincare" data-page-panel="skincare">
+        <div class="page-heading">
+          <p class="eyebrow">Skincare</p>
+          <h1>Polished rituals for luminous skin</h1>
+          <div class="filters" data-filter-group="skincare"></div>
+        </div>
+        <div class="product-grid" data-product-grid="skincare"></div>
+      </section>
+
+      <section class="page product-page makeup-page" id="makeup" data-page-panel="makeup">
+        <div class="page-heading">
+          <p class="eyebrow">Makeup</p>
+          <h1>Color, contour, and soft-focus glamour</h1>
+          <div class="filters" data-filter-group="makeup"></div>
+        </div>
+        <section class="beauty-match reveal" aria-label="Personalized makeup recommendations">
+          <div class="match-copy">
+            <p class="eyebrow">AI beauty consultant</p>
+            <h2>Upload your face photo for shade matching</h2>
+            <p>
+              Get short, personalized lipstick and foundation suggestions based on visible skin tone,
+              lip color, and skin texture. Clear front-facing daylight photos work best.
+            </p>
+          </div>
+          <form class="match-form" data-match-form>
+            <label class="upload-card">
+              <span>Face image</span>
+              <input type="file" accept="image/*" data-face-upload />
+              <img data-face-preview alt="" hidden />
+              <strong data-upload-label>Choose face photo</strong>
+              <small>Tap here to upload JPG, PNG, or phone photo.</small>
+            </label>
+            <div class="match-controls">
+              <fieldset>
+                <legend>Recommendation type</legend>
+                <label><input type="radio" name="recommendation" value="both" checked /> Lipstick + Foundation</label>
+                <label><input type="radio" name="recommendation" value="lipstick" /> Lipstick only</label>
+                <label><input type="radio" name="recommendation" value="foundation" /> Foundation only</label>
+              </fieldset>
+              <label>
+                <span>Skin feel</span>
+                <select name="skinType">
+                  <option value="combination">Combination</option>
+                  <option value="oily">Oily</option>
+                  <option value="dry">Dry</option>
+                  <option value="normal">Normal</option>
+                </select>
+              </label>
+              <button class="button primary" type="submit">Analyze Image</button>
+            </div>
+          </form>
+          <div class="match-result" data-match-result aria-live="polite">
+            <p class="match-placeholder" data-match-placeholder>Upload a face photo and press Analyze Image to see your personalized shade matches here.</p>
+          </div>
+        </section>
+        <div class="product-grid" data-product-grid="makeup"></div>
+      </section>
+
+      <section class="page product-page" id="perfumes" data-page-panel="perfumes">
+        <div class="page-heading">
+          <p class="eyebrow">Perfumes</p>
+          <h1>Fragrances made for a lasting entrance</h1>
+          <div class="filters" data-filter-group="perfumes"></div>
+        </div>
+        <div class="product-grid" data-product-grid="perfumes"></div>
+      </section>
+
+      <section class="page reviews-page" id="reviews" data-page-panel="reviews">
+        <div class="page-heading">
+          <p class="eyebrow">Reviews</p>
+          <h1>Loved by glow seekers</h1>
+        </div>
+        <div class="reviews-grid">
+          {% for review in reviews %}
+          <article class="review-card reveal">
+            <span>{{ review.stars_str }}</span>
+            <p>“{{ review.comment }}”</p>
+            <strong>{{ review.customer_name }}</strong>
+          </article>
+          {% empty %}
+          <article class="review-card reveal">
+            <span>★★★★★</span>
+            <p>“The fragrance edit feels expensive without being loud. Everything arrived beautifully packed.”</p>
+            <strong>Amara S.</strong>
+          </article>
+          <article class="review-card reveal">
+            <span>★★★★★</span>
+            <p>“The serum and cream combo made my skin look smoother in a week. The cart is dangerously easy.”</p>
+            <strong>Nadia K.</strong>
+          </article>
+          <article class="review-card reveal">
+            <span>★★★★☆</span>
+            <p>“Makeup shades are elegant and wearable. The blush texture is my new everyday favorite.”</p>
+            <strong>Leah M.</strong>
+          </article>
+          {% endfor %}
+        </div>
+      </section>
+
+      <section class="page orders-page" id="orders" data-page-panel="orders">
+        <div class="page-heading">
+          <p class="eyebrow">Your account</p>
+          <h1>My Orders</h1>
+        </div>
+        <div data-orders-logged-out class="orders-login-prompt">
+          <p>Please log in to view your order history and track your delivery status.</p>
+          <button class="button primary" type="button" data-login-jump>Login / Register</button>
+        </div>
+        <div data-orders-loading class="orders-loading" hidden>Loading your orders…</div>
+        <div data-orders-empty class="orders-empty" hidden>You haven't placed any orders yet. Once you do, they'll show up here with live status updates.</div>
+        <div data-my-orders-list class="my-orders-list"></div>
+      </section>
+    </main>
+
+    <aside class="cart-drawer" aria-hidden="true">
+      <div class="cart-panel">
+        <div class="cart-head">
+          <div>
+            <p class="eyebrow">Your edit</p>
+            <h2>Shopping Cart</h2>
+          </div>
+          <button class="icon-button" type="button" data-cart-close aria-label="Close cart">×</button>
+        </div>
+        <div class="cart-items" data-cart-items></div>
+        <div class="cart-empty" data-cart-empty>Your cart is waiting for its first glow-up.</div>
+        <div class="coupon-box">
+          <label for="coupon-input">Coupon code</label>
+          <div class="coupon-row">
+            <input type="text" id="coupon-input" data-coupon-input placeholder="Enter code" />
+            <button class="button ghost" type="button" data-coupon-apply>Apply</button>
+          </div>
+          <p class="coupon-message" data-coupon-message></p>
+        </div>
+        <div class="cart-total">
+          <span>Total</span>
+          <strong data-cart-total>PKR 0</strong>
+        </div>
+        <button class="button primary checkout-button" type="button">Checkout</button>
+      </div>
+    </aside>
+
+    <div class="order-toast" role="status" aria-live="polite">
+      <strong>Order Done</strong>
+      <span>Your Diva Essence order has been placed successfully.</span>
+    </div>
+
+    <div class="quick-view" aria-hidden="true">
+      <div class="quick-card product-detail-card">
+        <button class="icon-button quick-close" type="button" aria-label="Close quick view">×</button>
+        <div class="detail-media">
+          <img data-quick-image alt="" />
+        </div>
+        <div class="detail-content">
+          <p class="eyebrow" data-quick-category></p>
+          <h2 data-quick-title></h2>
+          <p data-quick-text></p>
+          <strong data-quick-price></strong>
+          <div class="detail-actions">
+            <button class="button primary" type="button" data-detail-add>Add to Cart</button>
+            <button class="button ghost" type="button" data-detail-buy>Buy Now</button>
+          </div>
+          <form class="order-form" data-order-form hidden novalidate>
+            <p class="eyebrow">Delivery details</p>
+            <label>
+              <span>Full name</span>
+              <input type="text" name="name" placeholder="Your name" autocomplete="name" />
+              <small class="field-error" data-error-for="name"></small>
+            </label>
+            <label>
+              <span>Phone number</span>
+              <input type="tel" name="phone" placeholder="03xx xxxxxxx" autocomplete="tel" />
+              <small class="field-error" data-error-for="phone"></small>
+            </label>
+            <label>
+              <span>Address</span>
+              <textarea name="address" rows="3" placeholder="House, street, city" autocomplete="street-address"></textarea>
+              <small class="field-error" data-error-for="address"></small>
+            </label>
+            <button class="button primary" type="submit">Confirm Order</button>
+          </form>
+        </div>
+      </div>
+    </div>
+
+    <section class="chat-widget" aria-label="Support chat">
+      <button class="chat-button" type="button" aria-label="Open chat">💬</button>
+      <div class="chat-panel">
+        <div class="chat-header">
+          <div>
+            <strong>Diva Concierge</strong>
+            <span>Online now</span>
+          </div>
+          <button class="icon-button chat-close" type="button" aria-label="Close chat">×</button>
+        </div>
+        <div class="chat-messages">
+          <p class="bot">Welcome to Diva Essence. Need help choosing a ritual, shade, or scent?</p>
+        </div>
+        <form class="chat-form">
+          <input type="text" placeholder="Ask about products..." aria-label="Chat message" />
+          <button type="submit" aria-label="Send message">Send</button>
+        </form>
+      </div>
+    </section>
+
+    <footer class="site-footer">
+      <div>
+        <a class="logo nav-link" href="#home" data-page="home">
+          <span class="logo-mark">DE</span>
+          <span>Diva Essence</span>
+        </a>
+        <p>Luxury care for hair, skin, color, and fragrance rituals.</p>
+      </div>
+      <nav aria-label="Footer navigation">
+        <a href="#home" class="nav-link" data-page="home">About Diva Essence</a>
+        <a href="mailto:hello@divaessence.example">Contact</a>
+        <a href="#privacy">Privacy Policy</a>
+      </nav>
+      <div class="socials" aria-label="Social links">
+        <a href="#" aria-label="Pinterest">P</a>
+        <a href="#" aria-label="TikTok">♪</a>
+      </div>
+      <form class="footer-login" data-login-form>
+        <p class="eyebrow">Member login</p>
+        <h2>Glow account</h2>
+        <p class="login-copy">Login to save your beauty picks and complete orders faster.</p>
+        <label>
+          <span>Name</span>
+          <input type="text" name="name" placeholder="Your name" required />
+        </label>
+        <label>
+          <span>Email</span>
+          <input type="text" name="email" placeholder="you@example.com" inputmode="email" pattern="[^@\s]+@[^@\s]+\.[^@\s]+" required />
+        </label>
+        <label>
+          <span>Password</span>
+          <input type="password" name="password" placeholder="Password" required minlength="4" />
+        </label>
+        <button class="button primary" type="submit">Login</button>
+        <button class="button ghost logout-button" type="button" data-logout hidden>Logout</button>
+        <strong class="login-message" data-login-message></strong>
+      </form>
+    </footer>
+
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api@1.7.15/dist/face-api.js"></script>
+    <script src="{% static 'script.js' %}"></script>
+  </body>
+</html>

@@ -1,0 +1,419 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Diva Essence Admin Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="{% static 'admin.css' %}" />
+  </head>
+  <body>
+    <script>
+      (function() {
+        const catalogItems = [
+          {% for product in products %}
+          {
+            id: "{{ product.slug }}",
+            name: "{{ product.name|escapejs }}",
+            adminCategory: "{{ product.category.name|escapejs }}",
+            section: "{{ product.section|escapejs }}",
+            category: "{{ product.category.name|escapejs }}",
+            price: {{ product.price }},
+            salePrice: {% if product.sale_price %}{{ product.sale_price }}{% else %}null{% endif %},
+            stock: {{ product.stock }},
+            image: "{% if product.image %}{{ product.image.url }}{% else %}/static/assets/user-images/images website__skin care items.jpg{% endif %}",
+            description: "{{ product.description|escapejs }}",
+            badge: "{{ product.badge|escapejs }}",
+            deleted: false
+          }{% if not forloop.last %},{% endif %}
+          {% endfor %}
+        ];
+        localStorage.setItem('divaAdminCatalog', JSON.stringify(catalogItems));
+
+        const orderItems = [
+          {% for order in orders %}
+          {
+            id: "#DE-{{ order.id }}",
+            customer: "{{ order.customer_name|escapejs }}",
+            phone: "{{ order.phone|escapejs }}",
+            address: "{{ order.address|escapejs }}",
+            payment: "{{ order.payment_method|escapejs }}",
+            status: "{{ order.status|escapejs }}",
+            total: {{ order.total_price }},
+            items: [
+              {% for item in order.items.all %}
+              {
+                name: "{{ item.product_name|escapejs }}",
+                quantity: {{ item.quantity }},
+                price: {{ item.price }}
+              }{% if not forloop.last %},{% endif %}
+              {% endfor %}
+            ],
+            createdAt: "{{ order.created_at|date:'c' }}"
+          }{% if not forloop.last %},{% endif %}
+          {% endfor %}
+        ];
+        localStorage.setItem('divaOrders', JSON.stringify(orderItems));
+
+        const originalSetItem = localStorage.setItem;
+        localStorage.setItem = function(key, value) {
+          originalSetItem.apply(this, arguments);
+          if (key === 'divaAdminCatalog') {
+            syncCatalogToServer(value);
+          }
+        };
+
+        function syncCatalogToServer(catalogJson) {
+          fetch('/api/sync-catalog/', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'X-CSRFToken': '{{ csrf_token }}'
+            },
+            body: catalogJson
+          }).catch(err => console.error("Error syncing catalog:", err));
+        }
+
+        window.addEventListener('load', function() {
+          const logoutBtn = document.querySelector('[data-logout]');
+          if (logoutBtn) {
+            logoutBtn.outerHTML = logoutBtn.outerHTML; // strip handlers
+            const newLogoutBtn = document.querySelector('[data-logout]');
+            newLogoutBtn.addEventListener('click', function(e) {
+              e.preventDefault();
+              fetch('/api/logout/', {
+                method: 'POST',
+                headers: {
+                  'X-CSRFToken': '{{ csrf_token }}'
+                }
+              }).then(() => {
+                localStorage.removeItem('divaUser');
+                window.location.href = '/admin/login/';
+              });
+            });
+          }
+        });
+      })();
+    </script>
+    <aside class="sidebar">
+      <div class="brand">
+        <span>DE</span>
+        <div>
+          <strong>Diva Essence</strong>
+          <small>Admin Studio</small>
+        </div>
+      </div>
+      <button class="collapse-btn" type="button" data-collapse>☰</button>
+      <nav class="side-nav" aria-label="Admin navigation">
+        <button class="active" data-section="overview"><span>⌂</span><b>Dashboard Overview</b></button>
+        <button data-section="orders"><span>◈</span><b>Orders</b></button>
+        <button data-section="products"><span>✦</span><b>Products</b></button>
+        <button data-section="categories"><span>▣</span><b>Categories</b></button>
+        <button data-section="reviews"><span>★</span><b>Reviews</b></button>
+        <button data-section="discounts"><span>%</span><b>Discounts & Sales</b></button>
+        <button data-section="chat"><span>✉</span><b>Chat Support</b></button>
+        <button data-section="analytics"><span>⌁</span><b>Analytics</b></button>
+        <button data-section="settings"><span>⚙</span><b>Settings</b></button>
+        <button data-logout><span>↳</span><b>Logout</b></button>
+      </nav>
+    </aside>
+
+    <main class="admin-shell">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Luxury beauty backend</p>
+          <h1 data-page-title>Diva Essence Dashboard</h1>
+        </div>
+        <div class="top-actions">
+          <label class="search-box">
+            <span>⌕</span>
+            <input type="search" placeholder="Search orders and products..." data-global-search />
+          </label>
+          <button class="theme-toggle" type="button" data-theme-toggle>
+            <span></span>
+          </button>
+          <button class="primary-btn" type="button" data-section-jump="products">Add Product</button>
+        </div>
+      </header>
+
+      <section class="admin-section active" data-panel="overview">
+        <div class="metric-grid">
+          <article class="metric-card">
+            <span>Total Orders</span>
+            <strong data-metric-orders>0</strong>
+            <small>Current demo orders</small>
+          </article>
+          <article class="metric-card">
+            <span>Total Revenue</span>
+            <strong data-metric-revenue>PKR 0</strong>
+            <small>From current order list</small>
+          </article>
+          <article class="metric-card">
+            <span>Total Products</span>
+            <strong data-metric-products>0</strong>
+            <small data-metric-stock>0 low stock</small>
+          </article>
+          <article class="metric-card">
+            <span>Active Sales</span>
+            <strong data-metric-sales>0</strong>
+            <small>Products with sale price</small>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel large">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Sales growth</p>
+                <h2>Revenue Performance</h2>
+              </div>
+              <strong class="positive">+31%</strong>
+            </div>
+            <div class="bar-chart" aria-label="Sales growth chart">
+              <span style="--h: 42%"></span>
+              <span style="--h: 58%"></span>
+              <span style="--h: 47%"></span>
+              <span style="--h: 72%"></span>
+              <span style="--h: 64%"></span>
+              <span style="--h: 86%"></span>
+              <span style="--h: 78%"></span>
+            </div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Best Sellers</h2>
+            </div>
+            <div class="seller-list" data-best-sellers></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Low Stock Alerts</h2>
+            </div>
+            <div class="stock-list" data-low-stock></div>
+          </article>
+          <article class="panel large">
+            <div class="panel-head">
+              <h2>Recent Orders</h2>
+              <button class="text-btn" data-section-jump="orders">View all</button>
+            </div>
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Order</th>
+                    <th>Customer</th>
+                    <th>Status</th>
+                    <th>Total</th>
+                  </tr>
+                </thead>
+                <tbody data-recent-orders></tbody>
+              </table>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <section class="admin-section" data-panel="products">
+        <div class="work-grid">
+          <form class="panel product-form" data-product-form>
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Product management</p>
+                <h2>Add / Edit Product</h2>
+              </div>
+            </div>
+            <label class="drop-zone">
+              <input type="file" multiple accept="image/*" />
+              <span>Drag & drop product images</span>
+              <small>Upload luxury product visuals</small>
+            </label>
+            <div class="form-grid">
+              <label>Product name<input name="name" required placeholder="Face Serum Set" /></label>
+              <label>Price<input name="price" type="number" required placeholder="1850" /></label>
+              <label>Sale price<input name="sale" type="number" placeholder="1550" /></label>
+              <label>Stock<input name="stock" type="number" required placeholder="32" /></label>
+              <label>
+                Category
+                <select name="category">
+                  <option>Haircare</option>
+                  <option>Skincare</option>
+                  <option>Makeup</option>
+                  <option>Perfumes</option>
+                </select>
+              </label>
+              <label>
+                Status
+                <select name="status">
+                  <option>Active</option>
+                  <option>Draft</option>
+                  <option>Featured</option>
+                </select>
+              </label>
+            </div>
+            <label>Description<textarea name="description" placeholder="Write product details..."></textarea></label>
+            <button class="primary-btn" type="submit">Save Product</button>
+          </form>
+          <article class="panel">
+            <div class="panel-head">
+              <h2>Product Preview</h2>
+            </div>
+            <div class="preview-card" data-product-preview>
+              <img src="assets/user-images/images%20website__face%20serums.jpg" alt="Product preview" />
+              <span>Skincare</span>
+              <h3>Face Serum Set</h3>
+              <strong>PKR 1,850</strong>
+              <p>Elegant product preview updates as you manage your catalog.</p>
+            </div>
+          </article>
+        </div>
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Catalog</h2>
+            <input class="mini-search" type="search" placeholder="Search products..." data-product-search />
+          </div>
+          <div class="product-admin-grid" data-admin-products></div>
+        </article>
+      </section>
+
+      <section class="admin-section" data-panel="orders">
+        <article class="panel">
+          <div class="panel-head">
+            <h2>Order Management</h2>
+            <button class="primary-btn" type="button" data-invoice>Download Invoice</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>Order</th>
+                  <th>Customer</th>
+                  <th>Payment</th>
+                  <th>Status</th>
+                  <th>Total</th>
+                  <th>Update Status</th>
+                </tr>
+              </thead>
+              <tbody data-orders-table></tbody>
+            </table>
+          </div>
+        </article>
+      </section>
+
+      <section class="admin-section" data-panel="categories">
+        <div class="category-admin-grid" data-category-grid></div>
+      </section>
+
+      <section class="admin-section" data-panel="reviews">
+        <div class="review-admin-grid" data-reviews></div>
+      </section>
+
+      <section class="admin-section" data-panel="discounts">
+        <div class="discount-grid">
+          <article class="panel sale-card">
+            <p class="eyebrow">Bulk sale</p>
+            <h2>Apply discount by category</h2>
+            <form class="sale-form" data-sale-form>
+              <label>
+                Category
+                <select name="category">
+                  <option value="All">All Products</option>
+                  <option value="Haircare">Haircare</option>
+                  <option value="Skincare">Skincare</option>
+                  <option value="Makeup">Makeup</option>
+                  <option value="Perfumes">Perfumes</option>
+                </select>
+              </label>
+              <label>Discount %<input name="percent" type="number" min="1" max="80" value="15" /></label>
+              <button class="primary-btn" type="submit">Apply Sale</button>
+            </form>
+          </article>
+          <article class="panel sale-card alt">
+            <p class="eyebrow">Active sales</p>
+            <h2>Manage current offers</h2>
+            <div class="seller-list" data-sale-list></div>
+            <button class="primary-btn" type="button" data-clear-sales>Clear All Sales</button>
+          </article>
+          <article class="panel sale-manager">
+            <div class="panel-head">
+              <div>
+                <p class="eyebrow">Product sale manager</p>
+                <h2>Set discount on any product</h2>
+              </div>
+              <input class="mini-search" type="search" placeholder="Search product..." data-sale-search />
+            </div>
+            <div class="sale-product-list" data-sale-products></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="admin-section" data-panel="chat">
+        <article class="panel chat-admin">
+          <div class="chat-list" data-chat-list></div>
+          <div class="chat-window">
+            <div class="panel-head">
+              <h2>Live Chat Support</h2>
+              <button class="text-btn" type="button" data-auto-reply>Auto Reply</button>
+            </div>
+            <div class="chat-bubbles" data-chat-bubbles></div>
+            <form class="chat-reply" data-chat-reply>
+              <input placeholder="Reply to customer..." />
+              <button class="primary-btn" type="submit">Send</button>
+            </form>
+          </div>
+        </article>
+      </section>
+
+      <section class="admin-section" data-panel="analytics">
+        <div class="dashboard-grid">
+          <article class="panel large">
+            <div class="panel-head"><h2>Customer Growth</h2></div>
+            <div class="line-chart"><span></span></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h2>Best Categories</h2></div>
+            <div class="progress-list" data-progress></div>
+          </article>
+          <article class="panel">
+            <div class="panel-head"><h2>Most Viewed</h2></div>
+            <div class="seller-list" data-most-viewed></div>
+          </article>
+        </div>
+      </section>
+
+      <section class="admin-section" data-panel="settings">
+        <div class="settings-grid">
+          <article class="panel">
+            <h2>Payment Methods</h2>
+            <label><input type="checkbox" checked /> Card payments</label>
+            <label><input type="checkbox" checked /> Cash on delivery</label>
+            <label><input type="checkbox" /> PayPal</label>
+          </article>
+          <article class="panel">
+            <h2>Shipping Settings</h2>
+            <label>Free shipping above<input type="number" value="75" /></label>
+            <label>Delivery estimate<input value="3-5 business days" /></label>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <section class="floating-chat">
+      <button type="button" data-chat-toggle>✉</button>
+      <div class="floating-chat-panel">
+        <strong>Support Queue</strong>
+        <p>3 open customer inquiries need review.</p>
+        <button class="primary-btn" type="button" data-section-jump="chat">Open Chat</button>
+      </div>
+    </section>
+
+    <div class="toast" data-toast>Saved successfully.</div>
+
+    <script src="{% static 'admin.js' %}"></script>
+  </body>
+</html>
