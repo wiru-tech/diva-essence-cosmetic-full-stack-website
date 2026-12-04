@@ -27,7 +27,7 @@
             price: {{ product.price }},
             salePrice: {% if product.sale_price %}{{ product.sale_price }}{% else %}null{% endif %},
             stock: {{ product.stock }},
-            image: "{% if product.image %}{{ product.image.url }}{% else %}/static/assets/user-images/images website__skin care items.jpg{% endif %}",
+            image: "{% if product.image %}{% if 'assets/' in product.image.name %}{% static product.image.name %}{% else %}{{ product.image.url }}{% endif %}{% else %}{% static 'assets/products/skincare-essentials-set.svg' %}{% endif %}",
             description: "{{ product.description|escapejs }}",
             badge: "{{ product.badge|escapejs }}",
             deleted: false
@@ -147,7 +147,7 @@
           <article class="metric-card">
             <span>Total Orders</span>
             <strong data-metric-orders>0</strong>
-            <small>Current demo orders</small>
+            <small>Orders placed on the website</small>
           </article>
           <article class="metric-card">
             <span>Total Revenue</span>
@@ -264,7 +264,7 @@
               <h2>Product Preview</h2>
             </div>
             <div class="preview-card" data-product-preview>
-              <img src="assets/user-images/images%20website__face%20serums.jpg" alt="Product preview" />
+              <img src="{% static 'assets/products/face-serum-set.svg' %}" alt="Product preview" />
               <span>Skincare</span>
               <h3>Face Serum Set</h3>
               <strong>PKR 1,850</strong>
@@ -284,8 +284,14 @@
       <section class="admin-section" data-panel="orders">
         <article class="panel">
           <div class="panel-head">
-            <h2>Order Management</h2>
-            <button class="primary-btn" type="button" data-invoice>Download Invoice</button>
+            <div>
+              <h2>Order Management</h2>
+              <small class="live-note" data-orders-live>Loading orders…</small>
+            </div>
+            <div class="panel-actions">
+              <button class="text-btn" type="button" data-refresh-orders>↻ Refresh</button>
+              <button class="primary-btn" type="button" data-invoice>Download Invoice</button>
+            </div>
           </div>
           <div class="table-wrap">
             <table>

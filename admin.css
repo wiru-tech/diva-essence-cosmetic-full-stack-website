@@ -994,3 +994,118 @@ label textarea {
   white-space: nowrap;
   font-size: 0.8rem;
 }
+
+/* =====================================================================
+   Responsive layer — dashboard works from phones to wide desktops
+   ===================================================================== */
+html, body { overflow-x: clip; }
+.admin-shell { min-width: 0; max-width: 100%; }
+.topbar > *, .panel, .metric-card, .work-grid > *, .dashboard-grid > *, .discount-grid > * { min-width: 0; }
+.topbar { flex-wrap: wrap; }
+.topbar > div:first-child { min-width: 0; flex: 1 1 260px; }
+.top-actions { flex: 1 1 360px; justify-content: flex-end; flex-wrap: wrap; min-width: 0; }
+.search-box { flex: 1 1 200px; min-width: 0; max-width: 420px; }
+.top-actions .primary-btn { white-space: nowrap; }
+h1 { font-size: clamp(2rem, 3.6vw, 3.6rem); overflow-wrap: anywhere; }
+.side-nav { overflow-x: hidden; overflow-y: auto; min-height: 0; }
+.side-nav button { min-width: 0; }
+.side-nav button b { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.table-wrap { max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.panel-head { flex-wrap: wrap; gap: 10px; }
+.panel-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.live-note { display: block; margin-top: 4px; color: var(--muted); font-size: 0.78rem; }
+.order-items { color: var(--deep); font-weight: 600; }
+td small { color: var(--muted); }
+
+/* laptops / small desktops: slim icon sidebar so content has room */
+@media (min-width: 861px) and (max-width: 1180px) {
+  .sidebar { width: 88px; }
+  .sidebar .brand div, .sidebar .side-nav b { display: none; }
+  .sidebar .side-nav button { justify-content: center; padding: 0; }
+  .sidebar.collapsed .side-nav button { justify-content: center; }
+  .admin-shell { padding: 20px 20px 40px 128px; }
+  .collapse-btn { right: 26px; }
+}
+@media (min-width: 861px) and (max-width: 1180px) {
+  /* user can still open the full sidebar by pressing the menu button */
+  .sidebar:not(.collapsed) { width: 250px; z-index: 40; }
+  .sidebar:not(.collapsed) .brand div, .sidebar:not(.collapsed) .side-nav b { display: block; }
+  .sidebar:not(.collapsed) .side-nav button { justify-content: flex-start; padding: 0 12px; }
+}
+
+@media (max-width: 860px) {
+  .sidebar { max-height: 78px; }
+  .sidebar .side-nav { margin-top: 4px; }
+  .side-nav button { min-height: 48px; }
+  .topbar { margin-top: 0; }
+  .top-actions { flex-direction: row; flex-wrap: wrap; align-items: center; justify-content: stretch; width: 100%; }
+  .top-actions .search-box { flex: 1 1 100%; max-width: none; order: -1; }
+  .top-actions .primary-btn { flex: 1 1 auto; }
+  h1 { font-size: clamp(1.8rem, 8vw, 2.6rem); }
+  .topbar { gap: 12px; }
+  .topbar > div:first-child, .top-actions { flex: 0 0 auto; }
+}
+
+/* phones: order table turns into stacked cards */
+@media (max-width: 640px) {
+  .admin-shell, .sidebar.collapsed + .admin-shell { padding: 108px 10px 28px; }
+  .panel, .metric-card { padding: 14px; }
+  [data-panel="orders"] table { min-width: 0; }
+  [data-panel="orders"] td[data-label="Customer"] { flex-wrap: wrap; }
+  [data-panel="orders"] td[data-label="Customer"] > :not(small):not(br) { flex: 1 1 auto; }
+  [data-panel="orders"] td[data-label="Customer"] br { display: none; }
+  [data-panel="orders"] td[data-label="Customer"] small { flex: 1 1 100%; text-align: right; }
+  [data-panel="orders"] table, [data-panel="orders"] tbody, [data-panel="orders"] tr, [data-panel="orders"] td { display: block; width: 100%; }
+  [data-panel="orders"] thead { display: none; }
+  [data-panel="orders"] tr { margin-bottom: 12px; padding: 12px; border: 1px solid var(--line); border-radius: var(--radius); background: rgba(255, 255, 255, 0.28); }
+  [data-panel="orders"] td { display: flex; justify-content: space-between; gap: 12px; padding: 6px 0; border: 0; text-align: right; }
+  [data-panel="orders"] td::before { content: attr(data-label); flex: 0 0 auto; color: var(--muted); font-size: 0.74rem; font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; text-align: left; }
+  [data-panel="orders"] td[data-label="Customer"] > * { text-align: right; }
+  .status-update-row { width: 100%; justify-content: flex-end; }
+  .panel-head .panel-actions { width: 100%; }
+  .panel-head .panel-actions .primary-btn { flex: 1 1 auto; }
+  .floating-chat { right: 12px; bottom: 12px; }
+}
+
+/* ---- Sidebar polish: no inner scrollbars, no overlap, no clipping ---- */
+.side-nav { scrollbar-width: none; -ms-overflow-style: none; overflow-x: hidden; overflow-y: auto; overscroll-behavior: contain; }
+.side-nav::-webkit-scrollbar { display: none; width: 0; height: 0; }
+.sidebar { overflow: hidden; }
+
+@media (max-width: 1180px) {
+  /* menu button sits in the flow under the logo instead of floating over the menu */
+  .collapse-btn { position: static; align-self: center; flex: 0 0 auto; width: 40px; height: 40px; margin: -4px 0 0; }
+  .brand { justify-content: center; }
+}
+
+@media (min-width: 861px) and (max-width: 1180px) {
+  .sidebar { padding: 14px 10px; gap: 10px; align-items: stretch; }
+  .sidebar.collapsed .brand, .sidebar:not(.expanded) .brand { justify-content: center; }
+  .side-nav { padding: 6px 0 2px; gap: 6px; }
+  .sidebar .side-nav button { width: 100%; min-height: 48px; padding: 0; justify-content: center; }
+  .sidebar .side-nav button:hover, .sidebar .side-nav button.active { transform: none; }
+  .sidebar .side-nav button span { margin: 0; }
+  .sidebar:not(.collapsed) { align-items: stretch; }
+  .sidebar:not(.collapsed) .side-nav button { padding: 0 12px; justify-content: flex-start; }
+  .sidebar:not(.collapsed) .side-nav button:hover, .sidebar:not(.collapsed) .side-nav button.active { transform: translateX(2px); }
+  .admin-shell { padding-left: 122px; }
+  .sidebar.collapsed + .admin-shell { padding-left: 122px; }
+}
+
+@media (max-width: 860px) {
+  .sidebar { padding: 12px 14px; }
+  .sidebar .brand { justify-content: flex-start; }
+  .collapse-btn { position: absolute; right: 12px; top: 20px; margin: 0; align-self: auto; }
+  .sidebar.open .side-nav { max-height: calc(100vh - 150px); }
+}
+
+/* short laptop screens: tighten the sidebar so every item fits without scrolling */
+@media (min-width: 861px) and (max-height: 760px) {
+  .sidebar { inset: 10px auto 10px 10px; padding-block: 10px; gap: 6px; }
+  .brand { min-height: 44px; }
+  .brand > span { width: 40px; height: 40px; }
+  .collapse-btn { width: 34px; height: 34px; }
+  .side-nav { gap: 3px; padding-top: 2px; }
+  .sidebar .side-nav button { min-height: 38px; }
+  .side-nav button span { width: 26px; height: 26px; }
+}

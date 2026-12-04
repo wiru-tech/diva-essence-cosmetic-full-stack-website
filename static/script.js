@@ -1,124 +1,67 @@
-const products = [
-  ...makeProducts("haircare", [
-    ["Sunsilk Shampoo", "Shampoo", 850, 4.7, "Sale", "assets/user-images/images%20website__sunsilk%20shampo.jpg"],
-    ["Tresemme Shampoo", "Shampoo", 1250, 4.8, "", "assets/user-images/images%20website__tresemme%20shampo.jpg"],
-    ["Coconut Hair Oil", "Hair Oil", 650, 4.8, "Best Seller", "assets/user-images/images%20website__coconut%20oil%20haircare.jpg"],
-  ]),
-  ...makeProducts("skincare", [
-    ["CeraVe Sunblock", "Sunblock", 4200, 4.8, "SPF", "assets/user-images/images%20website__cera%20ve%20sunblock.jpg"],
-    ["Rivaj Sunblock", "Sunblock", 750, 4.6, "Sale", "assets/user-images/images%20website__rivaj%20sunblock.jpg"],
-    ["Beauty of Joseon Skincare", "Skincare Set", 6200, 4.9, "Trending", "assets/user-images/images%20website__joseon%20skin%20care.jpg"],
-    ["Aloe Vera Herbal Gel", "Aloe Gel", 550, 4.8, "", "assets/user-images/images%20website__herbal%20gel%20alo%20vera.jpg"],
-    ["Face Serum Set", "Serum", 1850, 4.8, "Sale", "assets/user-images/images%20website__face%20serums.jpg"],
-    ["Skincare Essentials Set", "Skincare Set", 3200, 4.7, "", "assets/user-images/images%20website__skin%20care%20items.jpg"],
-    ["Cleansing Face Mask", "Face Mask", 950, 4.7, "", "assets/user-images/images%20website__face%20mask%20claning.jpg"],
-    ["Mud Face Mask", "Face Mask", 850, 4.7, "Sale", "assets/user-images/images%20website__mud%20mask.jpg"],
-    ["Peel-Off Face Mask", "Face Mask", 900, 4.8, "", "assets/user-images/images%20website__pell%20of%20face%20mask.jpg"],
-    ["Lip Sleeping Mask", "Lip Care", 1450, 4.8, "", "assets/user-images/images%20website__lips%20mask.jpg"],
-    ["Vaseline Lip Therapy", "Lip Care", 480, 4.7, "Sale", "assets/user-images/images%20website__vaseline%20for%20lips.jpg"],
-  ]),
-  ...makeProducts("makeup", [
-    ["Miss Rose Beige 1 Foundation", "Foundation", 1850, 4.8, "Sale", "assets/user-images/images%20website__miss%20rose%20beige%201%20foundation.jpeg"],
-    ["Miss Rose Natural Foundation", "Foundation", 1850, 4.7, "", "assets/user-images/images%20website__miss%20rose%20natural%20foundation.jpeg"],
-    ["Natural Foundation", "Foundation", 1550, 4.6, "", "assets/user-images/images%20website__natural%20foundation.jpeg"],
-    ["Beige 1 Foundation", "Foundation", 1600, 4.7, "", "assets/user-images/images%20website__beige%201%20foundation.jpeg"],
-    ["Kashees Foundation", "Foundation", 3500, 4.8, "Best Seller", "assets/user-images/images%20website__kashees%20foundation.jpeg"],
-    ["Kashees Natural Foundation", "Foundation", 3500, 4.8, "", "assets/user-images/images%20website__kahees%20foundation%20natural.jpeg"],
-    ["MARS Foundation", "Foundation", 1950, 4.7, "Sale", "assets/user-images/images%20website__mars%20foundation.jpeg"],
-    ["Miss Rose Matte Ivory Foundation", "Foundation", 1850, 4.8, "", "assets/user-images/images%20website__miss%20rose%20matte%20ovary.jpeg"],
-    ["BB Cream", "BB Cream", 1250, 4.7, "Sale", "assets/user-images/images%20website__bb%20cream.jpeg"],
-    ["Beige 1 BB Cream", "BB Cream", 1250, 4.7, "", "assets/user-images/images%20website__beige%201%20bb%20cream.jpeg"],
-    ["Beige 2 BB Cream", "BB Cream", 1250, 4.7, "", "assets/user-images/images%20website__beige%202%20bb%20cream.jpeg"],
-    ["Natural BB Cream", "BB Cream", 1250, 4.8, "", "assets/user-images/images%20website__natural%20bb%20cream.jpeg"],
-    ["Liquid Concealer", "Concealer", 950, 4.6, "", "assets/user-images/images%20website__concealer%20liquid.jpeg"],
-    ["Cossy Primer", "Primer", 1150, 4.7, "Sale", "assets/user-images/images%20website__cossy%20primer.jpeg"],
-    ["Makeup Fixer", "Setting Spray", 1050, 4.7, "", "assets/user-images/images%20website__makeup%20fixer.jpeg"],
-    ["MAC Red Lipstick", "Lipstick", 4200, 4.9, "", "assets/user-images/images%20website__mac%20red%20lispstick.jpeg"],
-    ["MAC Red Matte Lipstick", "Lipstick", 4500, 4.9, "Sale", "assets/user-images/images%20website__mac%20red%20matte%20lipstick.jpeg"],
-    ["MAC Maroon Lipstick", "Lipstick", 4200, 4.8, "", "assets/user-images/images%20website__mac%20mehroon%20lipstick.jpeg"],
-    ["Rosy Pink Lipstick", "Lipstick", 850, 4.8, "", "assets/user-images/images%20website__rosy%20pink%20lipstick.jpeg"],
-    ["Rosy Red Lipstick", "Lipstick", 850, 4.8, "Sale", "assets/user-images/images%20website__rosy%20red%20lipstick.jpeg"],
-    ["Miss Rose Nude Pink Lipstick", "Lipstick", 950, 4.7, "", "assets/user-images/images%20website__miss%20rose%20nude%20pink%20lipstick.jpeg"],
-    ["Miss Rose Skin Tone Lipstick", "Lipstick", 950, 4.7, "", "assets/user-images/images%20website__miss%20rose%20skin%20lipstick.jpeg"],
-    ["Miss Rose Brown Matte Lipstick", "Lipstick", 950, 4.8, "Sale", "assets/user-images/images%20website__miss%20rose%20brown%20matte%20lipstick.jpeg"],
-    ["Huda Brown Lipstick", "Lipstick", 5200, 4.8, "", "assets/user-images/images%20website__hudas%20brown%20lipstick.jpeg"],
-    ["Huda Brown Shade Lipstick", "Lipstick", 5200, 4.8, "", "assets/user-images/images%20website__hudas%20brown%20shade%20lipstick.jpeg"],
-    ["Huda Pink Fly Lipstick", "Lipstick", 5200, 4.8, "Sale", "assets/user-images/images%20website__hudas%20pink%20fly%20lipstick.jpeg"],
-    ["Huda Skin Shade Lipstick", "Lipstick", 5200, 4.7, "", "assets/user-images/images%20website__hudas%20skin%20sade.jpeg"],
-    ["MAC Pink Lip Gloss", "Lip Gloss", 3800, 4.8, "", "assets/user-images/images%20website__mac%20pink%20gloose.jpeg"],
-    ["MAC Glossy Brown Lip Gloss", "Lip Gloss", 3800, 4.8, "Sale", "assets/user-images/images%20website__mac%20glossy%20brown%20gloose.jpeg"],
-    ["Huda Red Berry Lip Gloss", "Lip Gloss", 4600, 4.9, "", "assets/user-images/images%20website__hudas%20red%20berry%20gloose.jpeg"],
-    ["Huda Velvet Brown Lip Gloss", "Lip Gloss", 4600, 4.8, "Sale", "assets/user-images/images%20website__hudas%20velvet%20beown%20glosse.jpeg"],
-    ["ELF Waterproof Liner", "Eyeliner", 1650, 4.7, "", "assets/user-images/images%20website__elf%20water%20proof%20liner.jpeg"],
-    ["NYX Epic Ink Liner", "Eyeliner", 2100, 4.8, "Best Seller", "assets/user-images/images%20website__epic%20ink%20liner.jpeg"],
-    ["L'Oreal Liner", "Eyeliner", 2200, 4.7, "", "assets/user-images/images%20website__loreal%20liner.jpeg"],
-    ["MAC Eyeliner", "Eyeliner", 3900, 4.8, "", "assets/user-images/images%20website__mac%20eyeliner.jpeg"],
-    ["Matte Eyeliner", "Eyeliner", 950, 4.7, "Sale", "assets/user-images/images%20website__matte%20eyeliner.jpeg"],
-    ["High Volume Mascara", "Mascara", 1450, 4.8, "", "assets/user-images/images%20website__high%20maskra.jpeg"],
-    ["MAC Lash Waterproof Mascara", "Mascara", 4300, 4.8, "Sale", "assets/user-images/images%20website__mac%20lash%20water%20proof.jpeg"],
-    ["MARS Mascara", "Mascara", 1250, 4.7, "", "assets/user-images/images%20website__mars%20maskara.jpeg"],
-    ["NARS Mascara", "Mascara", 6200, 4.8, "Premium", "assets/user-images/images%20website__nars%20maskara.jpeg"],
-  ]),
-  ...makeProducts("perfumes", [
-    ["Dior Perfume", "Perfume", 28500, 4.9, "Premium", "assets/user-images/images%20website__dior%20perfume.jpg"],
-    ["J. Perfumes", "Perfume", 4500, 4.7, "Sale", "assets/user-images/images%20website__j.%20perfumes.jpg"],
-    ["Janan Intense Perfume", "Perfume", 5200, 4.8, "", "assets/user-images/images%20website__janan%20intense%20perfumes.jpg"],
-    ["Janan J. Perfume", "Perfume", 4800, 4.8, "", "assets/user-images/images%20website__janan%20j.perfume.jpg"],
-    ["Zara Perfume", "Perfume", 9800, 4.7, "Sale", "assets/user-images/images%20website__zara%20perfume.jpg"],
-  ]),
-];
+const products = loadCatalog();
 
 let cart = JSON.parse(localStorage.getItem("divaCart") || "[]");
 let appliedCoupon = JSON.parse(localStorage.getItem("divaCoupon") || "null");
 let currentUser = JSON.parse(localStorage.getItem("divaUser") || "null");
 let activeProductId = null;
 let checkoutMode = "cart";
-const ADMIN_CATALOG_KEY = "divaAdminCatalog";
-const ADMIN_ORDERS_KEY = "divaOrders";
-let catalogSignature = localStorage.getItem(ADMIN_CATALOG_KEY) || "[]";
 
-function makeProducts(section, rows) {
-  return rows.map(([name, category, price, rating, badge, image], index) => ({
-    id: `${section}-${index + 1}`,
-    section,
-    name,
-    category,
-    price,
-    rating,
-    badge,
-    image,
-    description: `A refined ${category.toLowerCase()} essential from Diva Essence, created for a soft luxury ritual and an elevated everyday finish.`,
-  }));
+// The storefront renders exactly what is in the database (see index_view -> #catalog-data).
+function loadCatalog() {
+  const node = document.getElementById("catalog-data");
+  const rows = node ? JSON.parse(node.textContent) : [];
+  return rows.map((row) => {
+    const price = Number(row.price) || 0;
+    const salePrice = row.salePrice !== null && row.salePrice !== undefined && Number(row.salePrice) < price ? Number(row.salePrice) : null;
+    const category = inferProductCategory(row.name, row.adminCategory);
+    return {
+      id: String(row.id),
+      section: row.section,
+      name: row.name,
+      category,
+      price,
+      salePrice,
+      stock: Number(row.stock),
+      rating: Number(row.rating) || 4.8,
+      badge: salePrice ? "Sale" : row.badge || "",
+      image: row.image,
+      description: row.description || `A refined ${category.toLowerCase()} essential from Diva Essence, created for a soft luxury ritual and an elevated everyday finish.`,
+    };
+  });
+}
+
+function csrfToken() {
+  const match = document.cookie.match(/(?:^|; )csrftoken=([^;]*)/);
+  return match ? decodeURIComponent(match[1]) : "";
+}
+
+function postJSON(url, body) {
+  return fetch(url, {
+    method: "POST",
+    credentials: "same-origin",
+    headers: { "Content-Type": "application/json", "X-CSRFToken": csrfToken() },
+    body: JSON.stringify(body || {}),
+  });
 }
 
 function money(value) {
   return new Intl.NumberFormat("en-PK", { style: "currency", currency: "PKR", maximumFractionDigits: 0 }).format(value);
 }
 
-function readOrders() {
-  return JSON.parse(localStorage.getItem(ADMIN_ORDERS_KEY) || "[]");
-}
-
-function saveOrder(order) {
-  const orders = readOrders();
-  orders.unshift(order);
-  localStorage.setItem(ADMIN_ORDERS_KEY, JSON.stringify(orders));
-}
-
-function slugify(value) {
-  return value.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/(^-|-$)/g, "") || "product";
-}
-
-function sectionFromAdminCategory(category) {
-  const key = String(category || "").toLowerCase();
-  if (key.includes("hair")) return "haircare";
-  if (key.includes("skin")) return "skincare";
-  if (key.includes("perfume")) return "perfumes";
-  return "makeup";
-}
-
 function inferProductCategory(name, fallback) {
   const text = String(name || "").toLowerCase();
+  if (text.includes("conditioner")) return "Conditioner";
+  if (text.includes("hair mask")) return "Hair Mask";
+  if (text.includes("hair serum")) return "Hair Serum";
+  if (text.includes("body lotion")) return "Body Lotion";
+  if (text.includes("moisturi")) return "Moisturizer";
+  if (text.includes("cleanser")) return "Cleanser";
+  if (text.includes("toner")) return "Toner";
+  if (text.includes("blush")) return "Blush";
+  if (text.includes("powder")) return "Powder";
+  if (text.includes("palette") || text.includes("eyeshadow")) return "Eyeshadow";
+  if (text.includes("kajal") || text.includes("kohl")) return "Kajal";
+  if (text.includes("eye patch")) return "Eye Care";
   if (text.includes("foundation")) return "Foundation";
   if (text.includes("bb cream")) return "BB Cream";
   if (text.includes("concealer")) return "Concealer";
@@ -134,37 +77,6 @@ function inferProductCategory(name, fallback) {
   if (text.includes("shampoo")) return "Shampoo";
   if (text.includes("perfume")) return "Perfume";
   return fallback || "Makeup";
-}
-
-function applyAdminCatalog() {
-  const saved = JSON.parse(localStorage.getItem(ADMIN_CATALOG_KEY) || "[]");
-  saved.forEach((item, index) => {
-    const name = item.name || "New Diva Product";
-    if (item.deleted) {
-      const deleteIndex = products.findIndex((product) => product.name.toLowerCase() === name.toLowerCase());
-      if (deleteIndex >= 0) products.splice(deleteIndex, 1);
-      return;
-    }
-    const section = item.section || sectionFromAdminCategory(item.adminCategory);
-    const category = item.category || inferProductCategory(name, item.adminCategory);
-    const existing = products.find((product) => product.name.toLowerCase() === name.toLowerCase());
-    const productData = {
-      section,
-      name,
-      category,
-      price: Number(item.price) || 0,
-      salePrice: item.salePrice ? Number(item.salePrice) : null,
-      rating: Number(item.rating) || 4.8,
-      badge: item.salePrice ? "Sale" : item.badge || "",
-      image: item.image || "assets/user-images/images%20website__skin%20care%20items.jpg",
-      description: item.description || `A refined ${category.toLowerCase()} essential from Diva Essence, updated from the admin catalog.`,
-    };
-    if (existing) {
-      Object.assign(existing, productData);
-    } else {
-      products.push({ id: `admin-${slugify(name)}-${index + 1}`, ...productData });
-    }
-  });
 }
 
 const lipstickLibrary = {
@@ -423,33 +335,63 @@ function renderProducts(section, filter = "All") {
   if (!grid) return;
   const list = products.filter((item) => item.section === section && (filter === "All" || item.category === filter));
   grid.innerHTML = list.map(productCard).join("");
+  window.requestAnimationFrame(revealVisible);
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+function isOnSale(product) {
+  return Boolean(product.salePrice) && product.salePrice < product.price;
+}
+
+function isSoldOut(product) {
+  return typeof product.stock === "number" && product.stock <= 0;
 }
 
 function productCard(product) {
-  const hasSale = product.salePrice && product.salePrice < product.price;
+  const hasSale = isOnSale(product);
+  const soldOut = isSoldOut(product);
+  const name = escapeHtml(product.name);
   const priceHtml = hasSale
-    ? `<span class="price price-sale"><s>${money(product.price)}</s><b>${money(product.salePrice)}</b></span>`
-    : `<span class="price">${money(product.price)}</span>`;
+    ? `<span class="price price-sale"><b>${money(product.salePrice)}</b><s>${money(product.price)}</s></span>`
+    : `<span class="price"><b>${money(product.price)}</b></span>`;
+  const badge = soldOut ? "Sold Out" : hasSale ? "Sale" : product.badge;
+  const rating = Number(product.rating) || 4.8;
   return `
-    <article class="product-card reveal" data-view-product="${product.id}" tabindex="0" role="button" aria-label="View ${product.name}">
+    <article class="product-card reveal" data-view-product="${product.id}" tabindex="0" role="button" aria-label="View ${name}">
       <div class="product-media">
-        ${product.badge ? `<span class="badge">${product.badge}</span>` : ""}
-        <img src="${product.image}" alt="${product.name}" loading="lazy" />
+        ${badge ? `<span class="badge ${hasSale || soldOut ? "badge-sale" : ""}">${escapeHtml(badge)}</span>` : ""}
+        <img src="${product.image}" alt="${name}" loading="lazy" />
       </div>
       <div class="product-body">
-        <span class="product-category">${product.category}</span>
-        <div class="product-meta">
-          <h3>${product.name}</h3>
-          ${priceHtml}
+        <span class="product-category">${escapeHtml(product.category)}</span>
+        <h3>${name}</h3>
+        <div class="rating" aria-label="Rated ${rating.toFixed(1)} out of 5">
+          <span class="stars" style="--rate:${(rating / 5) * 100}%" aria-hidden="true">★★★★★</span>
+          <span class="rating-num">${rating.toFixed(1)}</span>
         </div>
-        <span class="rating">★ ${product.rating.toFixed(1)}</span>
+        ${priceHtml}
         <div class="product-actions">
-          <button class="button primary" type="button" data-add="${product.id}">Add to Cart</button>
-          <button class="icon-button quick-button" type="button" data-quick="${product.id}" aria-label="View ${product.name}">View</button>
+          <button class="button primary" type="button" data-add="${product.id}" ${soldOut ? "disabled" : ""}>${soldOut ? "Sold Out" : "Add to Cart"}</button>
+          <button class="button ghost quick-button" type="button" data-quick="${product.id}" aria-label="View ${name}">View</button>
         </div>
       </div>
     </article>
   `;
+}
+
+function renderFeatured() {
+  const grid = document.querySelector("[data-featured-grid]");
+  if (!grid) return;
+  const score = (item) => (isOnSale(item) ? 2 : 0) + (/best|trend|premium/i.test(item.badge || "") ? 3 : 0) + (Number(item.rating) || 0) / 10;
+  const picks = [...products]
+    .filter((item) => !isSoldOut(item))
+    .sort((a, b) => score(b) - score(a))
+    .slice(0, 8);
+  grid.innerHTML = picks.map(productCard).join("");
+  window.requestAnimationFrame(revealVisible);
 }
 
 function renderShowcase() {
@@ -474,8 +416,16 @@ function renderShowcase() {
 function addToCart(id) {
   const product = products.find((item) => item.id === id);
   if (!product) return;
+  if (isSoldOut(product)) {
+    showToast("Sold Out", `${product.name} is currently out of stock.`);
+    return;
+  }
   const existing = cart.find((item) => item.id === id);
   if (existing) {
+    if (typeof product.stock === "number" && existing.quantity >= product.stock) {
+      showToast("Stock Limit", `Only ${product.stock} of ${product.name} available.`);
+      return;
+    }
     existing.quantity += 1;
   } else {
     cart.push({ ...product, price: product.salePrice || product.price, quantity: 1 });
@@ -486,9 +436,27 @@ function addToCart(id) {
   showToast("Added to Cart", `${product.name} has been added to your cart.`);
 }
 
+// Cart items are persisted in localStorage, so refresh them against the live
+// catalog on load: picks up new images/prices and drops deleted products.
+function syncCartWithCatalog() {
+  cart = cart
+    .map((item) => {
+      const live = products.find((product) => product.id === item.id);
+      if (!live) return null;
+      return { ...live, price: live.salePrice || live.price, quantity: Math.max(1, Number(item.quantity) || 1) };
+    })
+    .filter(Boolean);
+  saveCart();
+}
+
 function updateQuantity(id, delta) {
   const item = cart.find((entry) => entry.id === id);
   if (!item) return;
+  const live = products.find((product) => product.id === id);
+  if (delta > 0 && live && typeof live.stock === "number" && item.quantity >= live.stock) {
+    showToast("Stock Limit", `Only ${live.stock} of ${item.name} available.`);
+    return;
+  }
   item.quantity += delta;
   if (item.quantity <= 0) {
     cart = cart.filter((entry) => entry.id !== id);
@@ -511,9 +479,17 @@ function completeOrder() {
   checkoutMode = "cart";
   document.querySelector(".cart-drawer").classList.remove("open");
   document.querySelector(".cart-drawer").setAttribute("aria-hidden", "true");
-  const firstProduct = cart[0];
-  openQuickView(firstProduct.id, "cart");
-  showOrderForm("Enter your address to complete the full cart order.");
+  openQuickView(cart[0].id, "cart");
+  // Checkout is for the whole cart, so replace the single-product details with a cart summary.
+  const subtotal = cart.reduce((sum, item) => sum + item.price * item.quantity, 0);
+  const discountAmount = appliedCoupon ? Math.round(subtotal * (appliedCoupon.discount / 100)) : 0;
+  const count = cart.reduce((n, item) => n + item.quantity, 0);
+  document.querySelector(".quick-card").classList.add("checkout-mode");
+  document.querySelector("[data-quick-category]").textContent = "Checkout";
+  document.querySelector("[data-quick-title]").textContent = `Your order · ${count} item${count === 1 ? "" : "s"}`;
+  document.querySelector("[data-quick-text]").textContent = cart.map((item) => `${item.quantity} × ${item.name}`).join(", ");
+  document.querySelector("[data-quick-price]").textContent = money(Math.max(subtotal - discountAmount, 0));
+  showOrderForm("Enter your delivery details to complete the full cart order.");
 }
 
 function showToast(title, message) {
@@ -536,6 +512,7 @@ function renderCart() {
   const total = Math.max(subtotal - discountAmount, 0);
   document.querySelectorAll("[data-cart-count]").forEach((badge) => {
     badge.textContent = count;
+    badge.classList.toggle("is-empty", count === 0);
   });
   const totalEl = document.querySelector("[data-cart-total]");
   totalEl.innerHTML = appliedCoupon
@@ -590,11 +567,7 @@ function applyCoupon() {
   }
   message.textContent = "Checking coupon…";
   message.className = "coupon-message";
-  fetch("/api/validate-coupon/", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ code }),
-  })
+  postJSON("/api/validate-coupon/", { code })
     .then((res) => res.json())
     .then((data) => {
       if (data.success) {
@@ -721,6 +694,7 @@ function openQuickView(id, mode = "single") {
   if (!product) return;
   activeProductId = id;
   checkoutMode = mode;
+  document.querySelector(".quick-card").classList.remove("checkout-mode");
   document.querySelector("[data-quick-image]").src = product.image;
   document.querySelector("[data-quick-image]").alt = product.name;
   document.querySelector("[data-quick-category]").textContent = product.category;
@@ -842,6 +816,14 @@ function initOrderFormValidation() {
   });
 }
 
+function rerenderCatalog() {
+  ["haircare", "skincare", "makeup", "perfumes"].forEach((section) => {
+    const active = document.querySelector(`[data-filter-group="${section}"] .filter-button.active`);
+    renderProducts(section, active ? active.dataset.filter : "All");
+  });
+  renderFeatured();
+}
+
 function submitOrder(event) {
   event.preventDefault();
   const form = event.currentTarget;
@@ -850,37 +832,50 @@ function submitOrder(event) {
   const phone = form.elements.phone.value.trim();
   const address = form.elements.address.value.trim();
   const product = products.find((item) => item.id === activeProductId);
-  const orderItems = checkoutMode === "cart" ? [...cart] : product ? [{ ...product, price: product.salePrice || product.price, quantity: 1 }] : [];
-  const subtotal = orderItems.reduce((sum, item) => sum + Number(item.price) * Number(item.quantity || 1), 0);
-  const discountAmount = checkoutMode === "cart" && appliedCoupon ? Math.round(subtotal * (appliedCoupon.discount / 100)) : 0;
-  const total = Math.max(subtotal - discountAmount, 0);
-  saveOrder({
-    id: `#DE-${Date.now().toString().slice(-6)}`,
-    customer: name || "Website Customer",
+  const lines = checkoutMode === "cart"
+    ? cart.map((item) => ({ id: item.id, quantity: item.quantity }))
+    : product ? [{ id: product.id, quantity: 1 }] : [];
+  if (!lines.length) {
+    showToast("Cart Empty", "Please add a product before completing your order.");
+    return;
+  }
+  const submitButton = form.querySelector('button[type="submit"]');
+  submitButton.disabled = true;
+  postJSON("/api/orders/create/", {
+    name,
     phone,
     address,
-    payment: "COD",
-    status: "Pending",
-    total,
-    couponCode: discountAmount ? appliedCoupon.code : "",
-    discount: discountAmount,
-    items: orderItems.map((item) => ({ name: item.name, quantity: item.quantity || 1, price: item.price })),
-    createdAt: new Date().toISOString(),
-  });
-  if (checkoutMode === "cart") {
-    cart = [];
-    saveCart();
-    appliedCoupon = null;
-    localStorage.removeItem("divaCoupon");
-    updateCouponUI();
-    renderCart();
-  }
-  document.querySelector(".quick-view").classList.remove("open");
-  document.querySelector(".quick-view").setAttribute("aria-hidden", "true");
-  form.reset();
-  clearOrderFormErrors(form);
-  form.hidden = true;
-  showToast("Order Confirmed", `Thank you ${name || "beauty lover"}. We will contact you for delivery confirmation.`);
+    items: lines,
+    coupon_code: checkoutMode === "cart" && appliedCoupon ? appliedCoupon.code : "",
+  })
+    .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+    .then(({ ok, data }) => {
+      if (!ok || !data.success) {
+        showToast("Order Not Placed", data.message || "Something went wrong. Please try again.");
+        return;
+      }
+      lines.forEach((line) => {
+        const item = products.find((entry) => entry.id === line.id);
+        if (item && Number.isFinite(item.stock)) item.stock = Math.max(item.stock - line.quantity, 0);
+      });
+      if (checkoutMode === "cart") {
+        cart = [];
+        saveCart();
+        appliedCoupon = null;
+        localStorage.removeItem("divaCoupon");
+        updateCouponUI();
+        renderCart();
+      }
+      rerenderCatalog();
+      document.querySelector(".quick-view").classList.remove("open");
+      document.querySelector(".quick-view").setAttribute("aria-hidden", "true");
+      form.reset();
+      clearOrderFormErrors(form);
+      form.hidden = true;
+      showToast("Order Confirmed", `Thank you ${name}. Order ${data.order.display_id} (${money(data.order.total)}) is placed. We will contact you for delivery confirmation.`);
+    })
+    .catch(() => showToast("Order Not Placed", "Could not reach the server. Please try again."))
+    .finally(() => { submitButton.disabled = false; });
 }
 
 function revealVisible() {
@@ -932,21 +927,34 @@ function updateLoginUI() {
 function handleLogin(event) {
   event.preventDefault();
   const form = event.currentTarget;
-  currentUser = {
-    name: form.elements.name.value.trim(),
-    email: form.elements.email.value.trim(),
-  };
-  localStorage.setItem("divaUser", JSON.stringify(currentUser));
-  updateLoginUI();
-  const toast = document.querySelector(".order-toast");
-  toast.querySelector("strong").textContent = "Login Done";
-  toast.querySelector("span").textContent = `Welcome back, ${currentUser.name}.`;
-  toast.classList.add("show");
-  window.clearTimeout(handleLogin.toastTimer);
-  handleLogin.toastTimer = window.setTimeout(() => toast.classList.remove("show"), 3000);
+  const message = form.querySelector("[data-login-message]");
+  const name = form.elements.name.value.trim();
+  const email = form.elements.email.value.trim();
+  const password = form.elements.password.value;
+  message.textContent = "Signing you in…";
+  postJSON("/api/login-register/", { name, email, password })
+    .then((res) => res.json().then((data) => ({ ok: res.ok, data })))
+    .then(({ ok, data }) => {
+      if (!ok || !data.success) {
+        currentUser = null;
+        localStorage.removeItem("divaUser");
+        updateLoginUI();
+        message.textContent = data.message || "Could not sign you in.";
+        showToast("Login Failed", data.message || "Please check your details and try again.");
+        return;
+      }
+      currentUser = { name: (data.user && data.user.name) || name, email: (data.user && data.user.email) || email };
+      localStorage.setItem("divaUser", JSON.stringify(currentUser));
+      updateLoginUI();
+      showToast("Login Done", `Welcome, ${currentUser.name}.`);
+    })
+    .catch(() => {
+      message.textContent = "Could not reach the server. Please try again.";
+    });
 }
 
 function logoutUser() {
+  postJSON("/api/logout/").catch(() => {});
   currentUser = null;
   localStorage.removeItem("divaUser");
   updateLoginUI();
@@ -1216,8 +1224,28 @@ function bindEvents() {
     if (removeButton) removeFromCart(removeButton.dataset.remove);
   });
 
-  document.querySelector(".menu-toggle").addEventListener("click", () => {
-    document.querySelector(".nav-menu").classList.toggle("open");
+  document.querySelector(".menu-toggle").addEventListener("click", (event) => {
+    const open = document.querySelector(".nav-menu").classList.toggle("open");
+    event.currentTarget.setAttribute("aria-expanded", String(open));
+    event.currentTarget.classList.toggle("is-open", open);
+  });
+  document.addEventListener("click", (event) => {
+    const scrollLink = event.target.closest("[data-scroll]");
+    if (!scrollLink) return;
+    event.preventDefault();
+    const target = document.getElementById(scrollLink.dataset.scroll);
+    if (target) target.scrollIntoView({ behavior: "smooth", block: "start" });
+  });
+  const header = document.querySelector(".site-header");
+  const onScrollHeader = () => header.classList.toggle("scrolled", window.scrollY > 12);
+  window.addEventListener("scroll", onScrollHeader, { passive: true });
+  onScrollHeader();
+  document.addEventListener("keydown", (event) => {
+    if (event.key !== "Escape") return;
+    document.querySelector(".cart-drawer").classList.remove("open");
+    document.querySelector(".cart-drawer").setAttribute("aria-hidden", "true");
+    document.querySelector(".quick-view").classList.remove("open");
+    document.querySelector(".quick-view").setAttribute("aria-hidden", "true");
   });
   document.querySelector(".theme-toggle").addEventListener("click", toggleTheme);
   document.querySelector(".checkout-button").addEventListener("click", completeOrder);
@@ -1263,10 +1291,11 @@ function initParallax() {
 
 function init() {
   initTheme();
-  applyAdminCatalog();
   renderFilters();
   ["haircare", "skincare", "makeup", "perfumes"].forEach((section) => renderProducts(section));
   renderShowcase();
+  renderFeatured();
+  syncCartWithCatalog();
   renderCart();
   updateCouponUI();
   bindEvents();
@@ -1276,17 +1305,6 @@ function init() {
   initChat();
   initParallax();
   setPage(location.hash.slice(1) || "home");
-  window.addEventListener("focus", refreshIfAdminCatalogChanged);
-  window.addEventListener("storage", (event) => {
-    if (event.key === ADMIN_CATALOG_KEY) refreshIfAdminCatalogChanged();
-  });
-}
-
-function refreshIfAdminCatalogChanged() {
-  const nextSignature = localStorage.getItem(ADMIN_CATALOG_KEY) || "[]";
-  if (nextSignature !== catalogSignature) {
-    location.reload();
-  }
 }
 
 init();

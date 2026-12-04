@@ -1,0 +1,205 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block bodyclass %}{{ block.super }} diva-home{% endblock %}
+{% block breadcrumbs %}{% endblock %}
+{% block coltype %}diva-dashboard{% endblock %}
+
+{% block content_title %}
+  <div class="dv-title">
+    <p class="dv-eyebrow">Luxury beauty backend</p>
+    <h1>Dashboard</h1>
+  </div>
+{% endblock %}
+
+{% block content %}
+{% url 'admin:orders_order_changelist' as u_orders %}
+{% url 'admin:products_product_changelist' as u_products %}
+{% url 'admin:customers_customer_changelist' as u_customers %}
+<div id="content-main" class="dv-main">
+
+  <section class="dv-cards" aria-label="Key figures">
+    <a class="dv-card" href="{{ u_orders }}">
+      <span class="dv-card-label">Total Orders</span>
+      <strong>{{ total_orders }}</strong>
+      <small>All orders placed</small>
+    </a>
+    <a class="dv-card dv-card-accent" href="{{ u_orders }}">
+      <span class="dv-card-label">Total Revenue</span>
+      <strong>PKR {{ total_revenue|floatformat:"0g" }}</strong>
+      <small>Excludes cancelled orders</small>
+    </a>
+    <a class="dv-card" href="{{ u_products }}">
+      <span class="dv-card-label">Total Products</span>
+      <strong>{{ total_products }}</strong>
+      <small>In the catalog</small>
+    </a>
+    <a class="dv-card" href="{{ u_customers }}">
+      <span class="dv-card-label">Total Customers</span>
+      <strong>{{ total_customers }}</strong>
+      <small>Registered accounts</small>
+    </a>
+    <a class="dv-card {% if low_stock_count %}dv-card-warn{% endif %}" href="{{ u_products }}?stock__lte={{ low_stock_threshold }}">
+      <span class="dv-card-label">Low Stock</span>
+      <strong>{{ low_stock_count }}</strong>
+      <small>{{ low_stock_threshold }} units or fewer · view list</small>
+    </a>
+    <a class="dv-card" href="{{ u_products }}?sale_price__isnull=False">
+      <span class="dv-card-label">Active Sales</span>
+      <strong>{{ active_sales_count }}</strong>
+      <small>Products with a sale price</small>
+    </a>
+    <a class="dv-card {% if pending_orders %}dv-card-warn{% endif %}" href="{{ u_orders }}?status__exact=Pending">
+      <span class="dv-card-label">Pending Orders</span>
+      <strong>{{ pending_orders }}</strong>
+      <small>Waiting to be processed</small>
+    </a>
+  </section>
+
+  <section class="dv-grid">
+    <article class="dv-panel dv-wide">
+      <header class="dv-panel-head">
+        <div>
+          <p class="dv-eyebrow">Last 12 months</p>
+          <h2>Monthly revenue</h2>
+        </div>
+      </header>
+      {% if has_chart_data %}
+        <div class="dv-chart"><canvas id="revenueChart" aria-label="Monthly revenue chart" role="img"></canvas></div>
+        {{ chart_data|json_script:"chart-data" }}
+      {% else %}
+        <div class="dv-empty">
+          <strong>No revenue yet</strong>
+          <p>Once customers place orders, your monthly revenue will appear here.</p>
+        </div>
+      {% endif %}
+    </article>
+
+    <article class="dv-panel">
+      <header class="dv-panel-head"><h2>Best sellers</h2></header>
+      {% if best_sellers %}
+        <ol class="dv-rank">
+          {% for item in best_sellers %}
+            <li><span class="dv-rank-name">{{ item.product_name }}</span><span class="dv-pill">{{ item.sold }} sold</span></li>
+          {% endfor %}
+        </ol>
+      {% else %}
+        <p class="dv-muted">No sales recorded yet.</p>
+      {% endif %}
+    </article>
+
+    <article class="dv-panel dv-wide">
+      <header class="dv-panel-head">
+        <h2>Recent orders</h2>
+        <a class="dv-link" href="{{ u_orders }}">View all →</a>
+      </header>
+      {% if recent_orders %}
+        <div class="dv-table-wrap">
+          <table class="dv-table">
+            <thead><tr><th>Order</th><th>Customer</th><th>Items</th><th>Total</th><th>Status</th><th>Placed</th></tr></thead>
+            <tbody>
+              {% for order in recent_orders %}
+                <tr>
+                  <td><a href="{% url 'admin:orders_order_change' order.pk %}">#DE-{{ order.pk }}</a></td>
+                  <td>{{ order.customer_name }}</td>
+                  <td class="dv-items">{% for item in order.items.all %}{{ item.quantity }} × {{ item.product_name }}{% if not forloop.last %}, {% endif %}{% endfor %}</td>
+                  <td>PKR {{ order.total_price|floatformat:"0g" }}</td>
+                  <td><span class="diva-badge diva-status-{{ order.status|lower }}">{{ order.status }}</span></td>
+                  <td>{{ order.created_at|date:"d M, H:i" }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      {% else %}
+        <p class="dv-muted">No orders yet.</p>
+      {% endif %}
+    </article>
+
+    <article class="dv-panel">
+      <header class="dv-panel-head">
+        <h2>Low stock</h2>
+        <a class="dv-link" href="{{ u_products }}?stock__lte={{ low_stock_threshold }}">View all →</a>
+      </header>
+      {% if low_stock_products %}
+        <ul class="dv-list">
+          {% for product in low_stock_products %}
+            <li>
+              <a href="{% url 'admin:products_product_change' product.pk %}">{{ product.name }}</a>
+              <span class="dv-pill {% if product.stock == 0 %}dv-pill-danger{% else %}dv-pill-warn{% endif %}">{{ product.stock }} left</span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="dv-muted">Everything is well stocked.</p>
+      {% endif %}
+    </article>
+
+    <article class="dv-panel">
+      <header class="dv-panel-head">
+        <h2>Sale products</h2>
+        <a class="dv-link" href="{{ u_products }}?sale_price__isnull=False">View all →</a>
+      </header>
+      {% if sale_products %}
+        <ul class="dv-list">
+          {% for product in sale_products %}
+            <li>
+              <a href="{% url 'admin:products_product_change' product.pk %}">{{ product.name }}</a>
+              <span class="dv-price"><s>{{ product.price|floatformat:"0g" }}</s> <b>{{ product.sale_price|floatformat:"0g" }}</b></span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="dv-muted">No products are on sale.</p>
+      {% endif %}
+    </article>
+  </section>
+</div>
+
+{% if has_chart_data %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<script>
+  (function () {
+    var data = JSON.parse(document.getElementById('chart-data').textContent);
+    var canvas = document.getElementById('revenueChart');
+    var chart;
+    function css(name) { return getComputedStyle(document.documentElement).getPropertyValue(name).trim(); }
+    function draw() {
+      if (!window.Chart) return;
+      if (chart) chart.destroy();
+      var accent = css('--dv-chart-line') || '#a26272';
+      var grid = css('--dv-chart-grid') || 'rgba(94,84,142,.15)';
+      var text = css('--body-quiet-color') || '#6d638a';
+      var fill = canvas.getContext('2d').createLinearGradient(0, 0, 0, 300);
+      fill.addColorStop(0, css('--dv-chart-fill') || 'rgba(162,98,114,.35)');
+      fill.addColorStop(1, 'rgba(162,98,114,0)');
+      chart = new Chart(canvas, {
+        type: 'line',
+        data: {
+          labels: data.labels,
+          datasets: [{
+            label: 'Revenue (PKR)', data: data.revenue, borderColor: accent, backgroundColor: fill,
+            borderWidth: 2.5, tension: 0.35, fill: true, pointRadius: 4, pointBackgroundColor: accent
+          }]
+        },
+        options: {
+          responsive: true, maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: { callbacks: { label: function (c) { return 'PKR ' + Number(c.parsed.y).toLocaleString() + ' · ' + data.orders[c.dataIndex] + ' order(s)'; } } }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: text } },
+            y: { beginAtZero: true, grid: { color: grid }, ticks: { color: text, callback: function (v) { return Number(v).toLocaleString(); } } }
+          }
+        }
+      });
+    }
+    window.addEventListener('load', draw);
+    window.addEventListener('divaThemeChange', draw);
+  })();
+</script>
+{% endif %}
+{% endblock %}
+
+{% block sidebar %}{% endblock %}

@@ -1,11 +1,18 @@
 import json
+import re
 import base64
 import os
 from django.shortcuts import render, redirect
 from django.contrib.auth import authenticate, login, logout
 from django.contrib.auth.models import User
 from django.contrib.admin.views.decorators import staff_member_required
-from django.views.decorators.csrf import csrf_exempt
+from decimal import Decimal, ROUND_HALF_UP
+
+from django.db import transaction
+from django.db.models import F
+from django.templatetags.static import static
+from django.views.decorators.csrf import csrf_exempt, ensure_csrf_cookie
+from django.views.decorators.http import require_POST
 from django.http import JsonResponse
 from django.core.files.base import ContentFile
 from django.utils.text import slugify
@@ -18,45 +25,41 @@ from reviews.models import Review
 from coupons.models import Coupon
 from dashboard.models import StoreSetting
 
-def index_view(request):
-    products = Product.objects.all().select_related('category')
-    reviews = Review.objects.all().order_by('-created_at')[:6]
-    store_settings = StoreSetting.get_settings()
-    
-    # Identify which default/mock products have been deleted from database,
-    # so we can explicitly seed them as deleted in localStorage.
-    hardcoded_product_names = [
-        "Sunsilk Shampoo", "Tresemme Shampoo", "Coconut Hair Oil",
-        "CeraVe Sunblock", "Rivaj Sunblock", "Beauty of Joseon Skincare",
-        "Aloe Vera Herbal Gel", "Face Serum Set", "Skincare Essentials Set",
-        "Cleansing Face Mask", "Mud Face Mask", "Peel-Off Face Mask",
-        "Lip Sleeping Mask", "Vaseline Lip Therapy",
-        "Miss Rose Beige 1 Foundation", "Miss Rose Natural Foundation",
-        "Natural Foundation", "Beige 1 Foundation", "Kashees Foundation",
-        "Kashees Natural Foundation", "MARS Foundation", "Miss Rose Matte Ivory Foundation",
-        "BB Cream", "Beige 1 BB Cream", "Beige 2 BB Cream", "Natural BB Cream",
-        "Liquid Concealer", "Cossy Primer", "Makeup Fixer", "MAC Red Lipstick",
-        "MAC Red Matte Lipstick", "MAC Maroon Lipstick", "Rosy Pink Lipstick",
-        "Rosy Red Lipstick", "Miss Rose Nude Pink Lipstick", "Miss Rose Skin Tone Lipstick",
-        "Miss Rose Brown Matte Lipstick", "Huda Brown Lipstick", "Huda Brown Shade Lipstick",
-        "Huda Pink Fly Lipstick", "Huda Skin Shade Lipstick", "MAC Pink Lip Gloss",
-        "MAC Glossy Brown Lip Gloss", "Huda Red Berry Lip Gloss", "Huda Velvet Brown Lip Gloss",
-        "ELF Waterproof Liner", "NYX Epic Ink Liner", "L'Oreal Liner", "MAC Eyeliner",
-        "Matte Eyeliner", "High Volume Mascara", "MAC Lash Waterproof Mascara",
-        "MARS Mascara", "NARS Mascara", "Dior Perfume", "J. Perfumes",
-        "Janan Intense Perfume", "Janan J. Perfume", "Zara Perfume"
-    ]
-    
-    existing_names = set(Product.objects.values_list('name', flat=True))
-    deleted_products = [name for name in hardcoded_product_names if name not in existing_names]
+def _product_image_url(product):
+    if not product.image:
+        return static('assets/products/skincare-essentials-set.svg')
+    name = product.image.name
+    if 'assets/' in name:
+        return static(name)
+    return product.image.url
 
+
+@ensure_csrf_cookie
+def index_view(request):
+    products = Product.objects.select_related('category').order_by('id')
+    catalog = [
+        {
+            'id': p.pk,
+            'name': p.name,
+            'section': p.section,
+            'adminCategory': p.category.name,
+            'price': float(p.price),
+            'salePrice': float(p.sale_price) if p.sale_price is not None else None,
+            'stock': p.stock,
+            'rating': p.rating,
+            'badge': p.badge,
+            'description': p.description,
+            'image': _product_image_url(p),
+        }
+        for p in products
+    ]
     context = {
-        'products': products,
-        'reviews': reviews,
-        'store_settings': store_settings,
-        'deleted_products': deleted_products,
+        'catalog': catalog,
+        'reviews': Review.objects.order_by('-created_at')[:6],
+        'store_settings': StoreSetting.get_settings(),
     }
     return render(request, 'index.html', context)
+
 
 @staff_member_required(login_url='/admin/login/')
 def admin_dashboard_view(request):
@@ -83,7 +86,6 @@ def admin_dashboard_view(request):
     }
     return render(request, 'admin.html', context)
 
-@csrf_exempt
 def login_register_api(request):
     if request.method == 'POST':
         try:
@@ -133,83 +135,121 @@ def login_register_api(request):
             return JsonResponse({'success': False, 'message': str(e)}, status=500)
     return JsonResponse({'success': False, 'message': 'POST request required.'}, status=405)
 
-@csrf_exempt
 def logout_api(request):
     logout(request)
     return JsonResponse({'success': True, 'message': 'Logged out.'})
 
-@csrf_exempt
-def sync_orders_api(request):
-    if request.method == 'POST':
+PHONE_RE = re.compile(r'^(\+92|0)?3\d{9}$')
+MAX_LINES = 50
+MAX_QTY = 99
+
+
+def _resolve_coupon(code):
+    """Returns (coupon, error_message)."""
+    code = (code or '').strip()
+    if not code:
+        return None, None
+    coupon = Coupon.objects.filter(code__iexact=code).first()
+    if not coupon:
+        return None, 'Invalid coupon code.'
+    if not coupon.active:
+        return None, 'This coupon is no longer active.'
+    if coupon.expiry_date < timezone.localdate():
+        return None, 'This coupon has expired.'
+    return coupon, None
+
+
+def _order_error(message, status=400):
+    return JsonResponse({'success': False, 'message': message}, status=status)
+
+
+@require_POST
+def create_order_api(request):
+    """Creates an order. The client only says WHAT it wants (product ids + quantities) and WHO
+    it is for; price, discount, total, status and the order number are all decided here."""
+    try:
+        data = json.loads(request.body or b'{}')
+    except ValueError:
+        return _order_error('Invalid request.')
+    if not isinstance(data, dict):
+        return _order_error('Invalid request.')
+
+    name = str(data.get('name', '')).strip()
+    phone = re.sub(r'[\s-]', '', str(data.get('phone', '')))
+    address = str(data.get('address', '')).strip()
+    if not re.match(r"^[A-Za-z][A-Za-z .'-]{1,59}$", name):
+        return _order_error('Please enter a valid name.')
+    if not PHONE_RE.match(phone):
+        return _order_error('Please enter a valid Pakistani mobile number.')
+    if len(address) < 10 or len(address) > 500:
+        return _order_error('Please enter a complete address.')
+
+    raw_items = data.get('items')
+    if not isinstance(raw_items, list) or not raw_items or len(raw_items) > MAX_LINES:
+        return _order_error('Your cart is empty.')
+    wanted = {}
+    for line in raw_items:
         try:
-            orders_data = json.loads(request.body)
-            # Ensure it is a list of orders (since JS sends array of orders)
-            if not isinstance(orders_data, list):
-                orders_data = [orders_data]
-                
-            for order_item in orders_data:
-                order_id_str = order_item.get('id', '')
-                # Strip out #DE- prefix to store integer if needed, or keep it in field
-                customer_name = order_item.get('customer', 'Website Customer')
-                phone = order_item.get('phone', '')
-                address = order_item.get('address', '')
-                payment = order_item.get('payment', 'COD')
-                status = order_item.get('status', 'Pending')
-                total = order_item.get('total', 0)
-                items = order_item.get('items', [])
-                
-                # Check if order already exists in db to prevent duplicates
-                clean_id = order_id_str.replace('#DE-', '').strip()
-                try:
-                    db_id = int(clean_id) if clean_id.isdigit() else None
-                except ValueError:
-                    db_id = None
-                
-                if db_id and Order.objects.filter(id=db_id).exists():
-                    # Update status if needed, but skip creation
-                    continue
-                
-                # Retrieve or create customer profile
-                customer = None
-                if request.user.is_authenticated:
-                    customer = Customer.objects.filter(user=request.user).first()
-                if not customer and phone:
-                    customer = Customer.objects.filter(phone=phone).first()
-                if not customer:
-                    customer = Customer.objects.create(full_name=customer_name, phone=phone, address=address, email=f"guest_{db_id or 'order'}@divaessence.com")
-                
-                # Create Order
-                order = Order(
-                    customer=customer,
-                    customer_name=customer_name,
-                    phone=phone,
-                    address=address,
-                    payment_method=payment,
-                    status=status,
-                    total_price=total
-                )
-                if db_id:
-                    order.id = db_id
-                order.save()
-                
-                # Create Order Items
-                for item in items:
-                    prod_name = item.get('name', '')
-                    qty = item.get('quantity', 1)
-                    price = item.get('price', 0)
-                    product = Product.objects.filter(name__iexact=prod_name).first()
-                    
-                    OrderItem.objects.create(
-                        order=order,
-                        product=product,
-                        product_name=prod_name,
-                        quantity=qty,
-                        price=price
-                    )
-            return JsonResponse({'success': True, 'message': 'Orders synchronized.'})
-        except Exception as e:
-            return JsonResponse({'success': False, 'message': str(e)}, status=500)
-    return JsonResponse({'success': False, 'message': 'POST request required.'}, status=405)
+            pid = int(line.get('id'))
+            qty = int(line.get('quantity'))
+        except (AttributeError, TypeError, ValueError):
+            return _order_error('Invalid cart item.')
+        if qty < 1 or qty > MAX_QTY:
+            return _order_error('Invalid quantity.')
+        wanted[pid] = wanted.get(pid, 0) + qty
+    if any(q > MAX_QTY for q in wanted.values()):
+        return _order_error('Invalid quantity.')
+
+    coupon, coupon_error = _resolve_coupon(data.get('coupon_code'))
+    if coupon_error:
+        return _order_error(coupon_error)
+
+    with transaction.atomic():
+        products = {p.pk: p for p in Product.objects.select_for_update().filter(pk__in=wanted.keys())}
+        if len(products) != len(wanted):
+            return _order_error('One of the products in your cart is no longer available.', 409)
+        subtotal = Decimal('0')
+        for pid, qty in wanted.items():
+            product = products[pid]
+            if product.stock < qty:
+                left = max(product.stock, 0)
+                return _order_error(f'Only {left} of {product.name} left in stock.' if left else f'{product.name} is out of stock.', 409)
+            subtotal += product.current_price * qty
+
+        discount = Decimal('0')
+        if coupon:
+            discount = (subtotal * coupon.discount_percentage / Decimal(100)).quantize(Decimal('1'), rounding=ROUND_HALF_UP)
+        total = max(subtotal - discount, Decimal('0'))
+
+        customer = None
+        if request.user.is_authenticated:
+            customer = Customer.objects.filter(user=request.user).first()
+
+        order = Order.objects.create(
+            customer=customer,
+            customer_name=name,
+            phone=phone,
+            address=address,
+            payment_method='COD',
+            status='Pending',
+            total_price=total,
+            coupon_code=coupon.code if coupon else '',
+            discount_amount=discount,
+        )
+        for pid, qty in wanted.items():
+            product = products[pid]
+            OrderItem.objects.create(order=order, product=product, product_name=product.name,
+                                     quantity=qty, price=product.current_price)
+            Product.objects.filter(pk=pid).update(stock=F('stock') - qty)
+
+    return JsonResponse({'success': True, 'order': {
+        'id': order.id,
+        'display_id': order.display_id,
+        'status': order.status,
+        'total': float(order.total_price),
+        'discount': float(order.discount_amount),
+    }}, status=201)
+
 
 @csrf_exempt
 def sync_catalog_api(request):
@@ -288,7 +328,7 @@ def sync_catalog_api(request):
                     # If it's a media URL, clean it up to relative path.
                     if image_data.startswith('/media/'):
                         product.image = image_data.replace('/media/', '')
-                    elif 'assets/user-images' in image_data:
+                    elif image_data.startswith('assets/') or 'assets/products' in image_data:
                         # Since it's a static file path, we can store it directly in a custom CharField, 
                         # or keep it as is. If we use ImageField, storing static path could be problematic.
                         # However, we can map it to relative static paths, or we can copy/save it.
@@ -338,6 +378,30 @@ def my_orders_api(request):
     return JsonResponse({'success': True, 'orders': orders_data})
 
 
+@staff_member_required(login_url='/admin/login/')
+def admin_orders_api(request):
+    """Live order feed for the admin dashboard, straight from the database (newest first)."""
+    orders = Order.objects.all().prefetch_related('items').order_by('-created_at', '-id')
+    data = []
+    for order in orders:
+        data.append({
+            'id': order.id,
+            'display_id': f"#DE-{order.id}",
+            'customer': order.customer_name,
+            'phone': order.phone,
+            'address': order.address,
+            'payment': order.payment_method,
+            'status': order.status,
+            'total': float(order.total_price),
+            'created_at': order.created_at.isoformat(),
+            'items': [
+                {'name': i.product_name, 'quantity': i.quantity, 'price': float(i.price)}
+                for i in order.items.all()
+            ],
+        })
+    return JsonResponse({'success': True, 'orders': data})
+
+
 @csrf_exempt
 @staff_member_required(login_url='/admin/login/')
 def update_order_status_api(request):
@@ -365,31 +429,23 @@ def update_order_status_api(request):
         return JsonResponse({'success': False, 'message': str(e)}, status=500)
 
 
-@csrf_exempt
 def validate_coupon_api(request):
-    """Validates a coupon code against the Coupon model (active + not expired)
-    and returns the discount percentage so the frontend can apply it."""
+    """Checks a coupon code so the cart can preview the discount (the server re-checks it at checkout)."""
     if request.method != 'POST':
         return JsonResponse({'success': False, 'message': 'POST request required.'}, status=405)
     try:
-        data = json.loads(request.body)
-        code = data.get('code', '').strip()
-        if not code:
-            return JsonResponse({'success': False, 'message': 'Enter a coupon code.'}, status=400)
-
-        coupon = Coupon.objects.filter(code__iexact=code).first()
-        if not coupon:
-            return JsonResponse({'success': False, 'message': 'Invalid coupon code.'}, status=404)
-        if not coupon.active:
-            return JsonResponse({'success': False, 'message': 'This coupon is no longer active.'}, status=400)
-        if coupon.expiry_date < timezone.now().date():
-            return JsonResponse({'success': False, 'message': 'This coupon has expired.'}, status=400)
-
-        return JsonResponse({
-            'success': True,
-            'message': f'Coupon applied: {coupon.discount_percentage}% off.',
-            'code': coupon.code,
-            'discount_percentage': coupon.discount_percentage,
-        })
-    except Exception as e:
-        return JsonResponse({'success': False, 'message': str(e)}, status=500)
+        data = json.loads(request.body or b'{}')
+    except ValueError:
+        return JsonResponse({'success': False, 'message': 'Invalid request.'}, status=400)
+    code = str(data.get('code', '')).strip()
+    if not code:
+        return JsonResponse({'success': False, 'message': 'Enter a coupon code.'}, status=400)
+    coupon, error = _resolve_coupon(code)
+    if error:
+        return JsonResponse({'success': False, 'message': error}, status=404 if error.startswith('Invalid') else 400)
+    return JsonResponse({
+        'success': True,
+        'message': f'Coupon applied: {coupon.discount_percentage}% off.',
+        'code': coupon.code,
+        'discount_percentage': coupon.discount_percentage,
+    })

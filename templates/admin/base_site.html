@@ -1,0 +1,121 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | {{ site_title|default:_('Diva Essence Admin') }}{% endblock %}
+
+{# Our own theme switch (localStorage key: divaAdminTheme) replaces Django's built-in one. #}
+{% block dark-mode-vars %}
+  <link rel="stylesheet" href="{% static 'admin/css/dark_mode.css' %}">
+  <script src="{% static 'admin/js/diva_theme.js' %}"></script>
+{% endblock %}
+
+{% block extrastyle %}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="{% static 'admin/css/diva_admin.css' %}">
+{% endblock %}
+
+{% block extrahead %}
+  <script src="{% static 'admin/js/diva_admin.js' %}" defer></script>
+{% endblock %}
+
+{% block branding %}
+  {% if has_permission %}
+    <button type="button" id="diva-menu-btn" class="diva-icon-btn" aria-label="Open menu" aria-controls="diva-sidebar" aria-expanded="false">
+      <span></span><span></span><span></span>
+    </button>
+  {% endif %}
+  <div id="site-name">
+    <a href="{% url 'admin:index' %}">
+      <span class="diva-logo" aria-hidden="true">DE</span>
+      <span class="diva-brand-text">{{ site_header|default:"Diva Essence Backend Portal" }}</span>
+    </a>
+  </div>
+  {% if user.is_anonymous %}
+    <button type="button" class="diva-theme-toggle diva-icon-btn" aria-label="Toggle light or dark mode">
+      <svg class="diva-ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg>
+      <svg class="diva-ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg>
+    </button>
+  {% endif %}
+{% endblock %}
+
+{% block welcome-msg %}{% endblock %}
+
+{% block userlinks %}
+  <span class="diva-welcome">{% translate 'Welcome,' %} <strong>{% firstof user.get_short_name user.get_username %}</strong></span>
+  {% if site_url %}<a href="{{ site_url }}" target="_blank" rel="noopener">{% translate 'View site' %}</a>{% endif %}
+  {% if user.has_usable_password %}<a href="{% url 'admin:password_change' %}">{% translate 'Change password' %}</a>{% endif %}
+  <button type="button" class="diva-theme-toggle diva-icon-btn" aria-label="Toggle light or dark mode" title="Light / dark mode">
+    <svg class="diva-ico-sun" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="4.2"/><path d="M12 2.5v2.6M12 18.9v2.6M2.5 12h2.6M18.9 12h2.6M5.3 5.3l1.9 1.9M16.8 16.8l1.9 1.9M18.7 5.3l-1.9 1.9M7.2 16.8l-1.9 1.9"/></svg>
+    <svg class="diva-ico-moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20.5 14.2A8.6 8.6 0 0 1 9.8 3.5a8.6 8.6 0 1 0 10.7 10.7z"/></svg>
+  </button>
+  <form id="logout-form" method="post" action="{% url 'admin:logout' %}">
+    {% csrf_token %}
+    <button type="submit">{% translate 'Log out' %}</button>
+  </form>
+{% endblock %}
+
+{% block nav-sidebar %}
+  {% url 'admin:index' as u_home %}
+  {% url 'admin:products_product_changelist' as u_products %}
+  {% url 'admin:products_category_changelist' as u_categories %}
+  {% url 'admin:orders_order_changelist' as u_orders %}
+  {% url 'admin:customers_customer_changelist' as u_customers %}
+  {% url 'admin:reviews_review_changelist' as u_reviews %}
+  {% url 'admin:coupons_coupon_changelist' as u_coupons %}
+  {% url 'admin:dashboard_storesetting_changelist' as u_settings %}
+  {% url 'admin:auth_user_changelist' as u_users %}
+  <aside id="diva-sidebar" class="diva-sidebar" aria-label="Admin navigation">
+    <nav>
+      <a href="{{ u_home }}" title="Dashboard" class="{% if request.path == u_home %}active{% endif %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 11 12 3.8 20.5 11M5.8 9.6V20h12.4V9.6M10 20v-5.5h4V20"/></svg><span>Dashboard</span>
+      </a>
+      <p class="diva-nav-label">Catalog</p>
+      {% if perms.products.view_product or perms.products.change_product %}
+      <a href="{{ u_products }}" title="Products" class="{% if u_products in request.path %}active{% endif %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 20 7.4v9.2L12 21 4 16.6V7.4zM4 7.4l8 4.5 8-4.5M12 12v9"/></svg><span>Products</span>
+      </a>
+      {% endif %}
+      {% if perms.products.view_category or perms.products.change_category %}
+      <a href="{{ u_categories }}" title="Categories" class="{% if u_categories in request.path %}active{% endif %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="3.5" width="7" height="7" rx="1.6"/><rect x="3.5" y="13.5" width="7" height="7" rx="1.6"/><rect x="13.5" y="13.5" width="7" height="7" rx="1.6"/></svg><span>Categories</span>
+      </a>
+      {% endif %}
+      <p class="diva-nav-label">Sales</p>
+      {% if perms.orders.view_order or perms.orders.change_order %}
+      <a href="{{ u_orders }}" title="Orders" class="{% if u_orders in request.path %}active{% endif %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1.1 12.2H6.1zM8.8 8V6.6a3.2 3.2 0 0 1 6.4 0V8"/></svg><span>Orders</span>
+      </a>
+      {% endif %}
+      {% if perms.customers.view_customer or perms.customers.change_customer %}
+      <a href="{{ u_customers }}" title="Customers" class="{% if u_customers in request.path %}active{% endif %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.4"/><path d="M2.8 20c.4-3.6 3-5.6 6.2-5.6s5.8 2 6.2 5.6M16 5.4a3.2 3.2 0 0 1 0 6.2M18 14.8c1.9.6 3.1 2.3 3.3 5.2"/></svg><span>Customers</span>
+      </a>
+      {% endif %}
+      {% if perms.reviews.view_review or perms.reviews.change_review %}
+      <a href="{{ u_reviews }}" title="Reviews" class="{% if u_reviews in request.path %}active{% endif %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3.6 2.5 5.2 5.7.8-4.1 4 1 5.7L12 16.6 6.9 19.3l1-5.7-4.1-4 5.7-.8z"/></svg><span>Reviews</span>
+      </a>
+      {% endif %}
+      {% if perms.coupons.view_coupon or perms.coupons.change_coupon %}
+      <a href="{{ u_coupons }}" title="Coupons" class="{% if u_coupons in request.path %}active{% endif %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3.5 9.2V6.4a1.4 1.4 0 0 1 1.4-1.4h14.2a1.4 1.4 0 0 1 1.4 1.4v2.8a2.8 2.8 0 0 0 0 5.6v2.8a1.4 1.4 0 0 1-1.4 1.4H4.9a1.4 1.4 0 0 1-1.4-1.4v-2.8a2.8 2.8 0 0 0 0-5.6zM9.5 15l5-6"/></svg><span>Coupons</span>
+      </a>
+      {% endif %}
+      <p class="diva-nav-label">Store</p>
+      {% if perms.dashboard.view_storesetting or perms.dashboard.change_storesetting %}
+      <a href="{{ u_settings }}" title="Store Settings" class="{% if u_settings in request.path %}active{% endif %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3.2"/><path d="M12 2.8v2.5M12 18.7v2.5M4.5 7.4l2.2 1.2M17.3 15.4l2.2 1.2M4.5 16.6l2.2-1.2M17.3 8.6l2.2-1.2"/></svg><span>Store Settings</span>
+      </a>
+      {% endif %}
+      {% if perms.auth.view_user or perms.auth.change_user %}
+      <a href="{{ u_users }}" title="Admin Users" class="{% if u_users in request.path %}active{% endif %}">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg><span>Admin Users</span>
+      </a>
+      {% endif %}
+    </nav>
+    <a class="diva-side-foot" href="{{ site_url|default:'/' }}" target="_blank" rel="noopener">View storefront ↗</a>
+  </aside>
+  <div id="diva-overlay" class="diva-overlay" hidden></div>
+{% endblock %}

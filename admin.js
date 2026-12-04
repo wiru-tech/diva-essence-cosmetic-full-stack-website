@@ -2,65 +2,65 @@ const ADMIN_CATALOG_KEY = "divaAdminCatalog";
 const ADMIN_ORDERS_KEY = "divaOrders";
 
 let products = [
-  ["Sunsilk Shampoo", "Haircare", 850, 18, "assets/user-images/images%20website__sunsilk%20shampo.jpg", 765, ""],
-  ["Tresemme Shampoo", "Haircare", 1250, 18, "assets/user-images/images%20website__tresemme%20shampo.jpg", "", ""],
-  ["Coconut Hair Oil", "Haircare", 650, 18, "assets/user-images/images%20website__coconut%20oil%20haircare.jpg", "", ""],
-  ["CeraVe Sunblock", "Skincare", 4200, 18, "assets/user-images/images%20website__cera%20ve%20sunblock.jpg", "", ""],
-  ["Rivaj Sunblock", "Skincare", 750, 18, "assets/user-images/images%20website__rivaj%20sunblock.jpg", 675, ""],
-  ["Beauty of Joseon Skincare", "Skincare", 6200, 18, "assets/user-images/images%20website__joseon%20skin%20care.jpg", "", ""],
-  ["Aloe Vera Herbal Gel", "Skincare", 550, 18, "assets/user-images/images%20website__herbal%20gel%20alo%20vera.jpg", "", ""],
-  ["Face Serum Set", "Skincare", 1850, 18, "assets/user-images/images%20website__face%20serums.jpg", 1665, ""],
-  ["Skincare Essentials Set", "Skincare", 3200, 18, "assets/user-images/images%20website__skin%20care%20items.jpg", "", ""],
-  ["Cleansing Face Mask", "Skincare", 950, 18, "assets/user-images/images%20website__face%20mask%20claning.jpg", "", ""],
-  ["Mud Face Mask", "Skincare", 850, 18, "assets/user-images/images%20website__mud%20mask.jpg", 765, ""],
-  ["Peel-Off Face Mask", "Skincare", 900, 18, "assets/user-images/images%20website__pell%20of%20face%20mask.jpg", "", ""],
-  ["Lip Sleeping Mask", "Skincare", 1450, 24, "assets/user-images/images%20website__lips%20mask.jpg", "", ""],
-  ["Vaseline Lip Therapy", "Skincare", 480, 24, "assets/user-images/images%20website__vaseline%20for%20lips.jpg", 432, ""],
-  ["Miss Rose Beige 1 Foundation", "Makeup", 1850, 18, "assets/user-images/images%20website__miss%20rose%20beige%201%20foundation.jpeg", 1665, ""],
-  ["Miss Rose Natural Foundation", "Makeup", 1850, 18, "assets/user-images/images%20website__miss%20rose%20natural%20foundation.jpeg", "", ""],
-  ["Natural Foundation", "Makeup", 1550, 18, "assets/user-images/images%20website__natural%20foundation.jpeg", "", ""],
-  ["Beige 1 Foundation", "Makeup", 1600, 18, "assets/user-images/images%20website__beige%201%20foundation.jpeg", "", ""],
-  ["Kashees Foundation", "Makeup", 3500, 18, "assets/user-images/images%20website__kashees%20foundation.jpeg", "", ""],
-  ["Kashees Natural Foundation", "Makeup", 3500, 18, "assets/user-images/images%20website__kahees%20foundation%20natural.jpeg", "", ""],
-  ["MARS Foundation", "Makeup", 1950, 18, "assets/user-images/images%20website__mars%20foundation.jpeg", 1755, ""],
-  ["Miss Rose Matte Ivory Foundation", "Makeup", 1850, 18, "assets/user-images/images%20website__miss%20rose%20matte%20ovary.jpeg", "", ""],
-  ["BB Cream", "Makeup", 1250, 18, "assets/user-images/images%20website__bb%20cream.jpeg", 1125, ""],
-  ["Beige 1 BB Cream", "Makeup", 1250, 18, "assets/user-images/images%20website__beige%201%20bb%20cream.jpeg", "", ""],
-  ["Beige 2 BB Cream", "Makeup", 1250, 18, "assets/user-images/images%20website__beige%202%20bb%20cream.jpeg", "", ""],
-  ["Natural BB Cream", "Makeup", 1250, 18, "assets/user-images/images%20website__natural%20bb%20cream.jpeg", "", ""],
-  ["Liquid Concealer", "Makeup", 950, 18, "assets/user-images/images%20website__concealer%20liquid.jpeg", "", ""],
-  ["Cossy Primer", "Makeup", 1150, 18, "assets/user-images/images%20website__cossy%20primer.jpeg", 1035, ""],
-  ["Makeup Fixer", "Makeup", 1050, 18, "assets/user-images/images%20website__makeup%20fixer.jpeg", "", ""],
-  ["MAC Red Lipstick", "Makeup", 4200, 24, "assets/user-images/images%20website__mac%20red%20lispstick.jpeg", "", ""],
-  ["MAC Red Matte Lipstick", "Makeup", 4500, 24, "assets/user-images/images%20website__mac%20red%20matte%20lipstick.jpeg", 4050, ""],
-  ["MAC Maroon Lipstick", "Makeup", 4200, 24, "assets/user-images/images%20website__mac%20mehroon%20lipstick.jpeg", "", ""],
-  ["Rosy Pink Lipstick", "Makeup", 850, 24, "assets/user-images/images%20website__rosy%20pink%20lipstick.jpeg", "", ""],
-  ["Rosy Red Lipstick", "Makeup", 850, 24, "assets/user-images/images%20website__rosy%20red%20lipstick.jpeg", 765, ""],
-  ["Miss Rose Nude Pink Lipstick", "Makeup", 950, 24, "assets/user-images/images%20website__miss%20rose%20nude%20pink%20lipstick.jpeg", "", ""],
-  ["Miss Rose Skin Tone Lipstick", "Makeup", 950, 24, "assets/user-images/images%20website__miss%20rose%20skin%20lipstick.jpeg", "", ""],
-  ["Miss Rose Brown Matte Lipstick", "Makeup", 950, 24, "assets/user-images/images%20website__miss%20rose%20brown%20matte%20lipstick.jpeg", 855, ""],
-  ["Huda Brown Lipstick", "Makeup", 5200, 24, "assets/user-images/images%20website__hudas%20brown%20lipstick.jpeg", "", ""],
-  ["Huda Brown Shade Lipstick", "Makeup", 5200, 24, "assets/user-images/images%20website__hudas%20brown%20shade%20lipstick.jpeg", "", ""],
-  ["Huda Pink Fly Lipstick", "Makeup", 5200, 24, "assets/user-images/images%20website__hudas%20pink%20fly%20lipstick.jpeg", 4680, ""],
-  ["Huda Skin Shade Lipstick", "Makeup", 5200, 24, "assets/user-images/images%20website__hudas%20skin%20sade.jpeg", "", ""],
-  ["MAC Pink Lip Gloss", "Makeup", 3800, 24, "assets/user-images/images%20website__mac%20pink%20gloose.jpeg", "", ""],
-  ["MAC Glossy Brown Lip Gloss", "Makeup", 3800, 24, "assets/user-images/images%20website__mac%20glossy%20brown%20gloose.jpeg", 3420, ""],
-  ["Huda Red Berry Lip Gloss", "Makeup", 4600, 24, "assets/user-images/images%20website__hudas%20red%20berry%20gloose.jpeg", "", ""],
-  ["Huda Velvet Brown Lip Gloss", "Makeup", 4600, 24, "assets/user-images/images%20website__hudas%20velvet%20beown%20glosse.jpeg", 4140, ""],
-  ["ELF Waterproof Liner", "Makeup", 1650, 18, "assets/user-images/images%20website__elf%20water%20proof%20liner.jpeg", "", ""],
-  ["NYX Epic Ink Liner", "Makeup", 2100, 18, "assets/user-images/images%20website__epic%20ink%20liner.jpeg", "", ""],
-  ["L'Oreal Liner", "Makeup", 2200, 18, "assets/user-images/images%20website__loreal%20liner.jpeg", "", ""],
-  ["MAC Eyeliner", "Makeup", 3900, 18, "assets/user-images/images%20website__mac%20eyeliner.jpeg", "", ""],
-  ["Matte Eyeliner", "Makeup", 950, 18, "assets/user-images/images%20website__matte%20eyeliner.jpeg", 855, ""],
-  ["High Volume Mascara", "Makeup", 1450, 18, "assets/user-images/images%20website__high%20maskra.jpeg", "", ""],
-  ["MAC Lash Waterproof Mascara", "Makeup", 4300, 18, "assets/user-images/images%20website__mac%20lash%20water%20proof.jpeg", 3870, ""],
-  ["MARS Mascara", "Makeup", 1250, 18, "assets/user-images/images%20website__mars%20maskara.jpeg", "", ""],
-  ["NARS Mascara", "Makeup", 6200, 18, "assets/user-images/images%20website__nars%20maskara.jpeg", "", ""],
-  ["Dior Perfume", "Perfumes", 28500, 10, "assets/user-images/images%20website__dior%20perfume.jpg", "", ""],
-  ["J. Perfumes", "Perfumes", 4500, 10, "assets/user-images/images%20website__j.%20perfumes.jpg", 4050, ""],
-  ["Janan Intense Perfume", "Perfumes", 5200, 10, "assets/user-images/images%20website__janan%20intense%20perfumes.jpg", "", ""],
-  ["Janan J. Perfume", "Perfumes", 4800, 10, "assets/user-images/images%20website__janan%20j.perfume.jpg", "", ""],
-  ["Zara Perfume", "Perfumes", 9800, 10, "assets/user-images/images%20website__zara%20perfume.jpg", 8820, ""],
+  ["Sunsilk Shampoo", "Haircare", 850, 18, "/assets/products/sunsilk-shampoo.svg", 765, ""],
+  ["Tresemme Shampoo", "Haircare", 1250, 18, "/assets/products/tresemme-shampoo.svg", "", ""],
+  ["Coconut Hair Oil", "Haircare", 650, 18, "/assets/products/coconut-hair-oil.svg", "", ""],
+  ["CeraVe Sunblock", "Skincare", 4200, 18, "/assets/products/cerave-sunblock.svg", "", ""],
+  ["Rivaj Sunblock", "Skincare", 750, 18, "/assets/products/rivaj-sunblock.svg", 675, ""],
+  ["Beauty of Joseon Skincare", "Skincare", 6200, 18, "/assets/products/beauty-of-joseon-skincare.svg", "", ""],
+  ["Aloe Vera Herbal Gel", "Skincare", 550, 18, "/assets/products/aloe-vera-herbal-gel.svg", "", ""],
+  ["Face Serum Set", "Skincare", 1850, 18, "/assets/products/face-serum-set.svg", 1665, ""],
+  ["Skincare Essentials Set", "Skincare", 3200, 18, "/assets/products/skincare-essentials-set.svg", "", ""],
+  ["Cleansing Face Mask", "Skincare", 950, 18, "/assets/products/cleansing-face-mask.svg", "", ""],
+  ["Mud Face Mask", "Skincare", 850, 18, "/assets/products/mud-face-mask.svg", 765, ""],
+  ["Peel-Off Face Mask", "Skincare", 900, 18, "/assets/products/peel-off-face-mask.svg", "", ""],
+  ["Lip Sleeping Mask", "Skincare", 1450, 24, "/assets/products/lip-sleeping-mask.svg", "", ""],
+  ["Vaseline Lip Therapy", "Skincare", 480, 24, "/assets/products/vaseline-lip-therapy.svg", 432, ""],
+  ["Miss Rose Beige 1 Foundation", "Makeup", 1850, 18, "/assets/products/miss-rose-beige-1-foundation.svg", 1665, ""],
+  ["Miss Rose Natural Foundation", "Makeup", 1850, 18, "/assets/products/miss-rose-natural-foundation.svg", "", ""],
+  ["Natural Foundation", "Makeup", 1550, 18, "/assets/products/natural-foundation.svg", "", ""],
+  ["Beige 1 Foundation", "Makeup", 1600, 18, "/assets/products/beige-1-foundation.svg", "", ""],
+  ["Kashees Foundation", "Makeup", 3500, 18, "/assets/products/kashees-foundation.svg", "", ""],
+  ["Kashees Natural Foundation", "Makeup", 3500, 18, "/assets/products/kashees-natural-foundation.svg", "", ""],
+  ["MARS Foundation", "Makeup", 1950, 18, "/assets/products/mars-foundation.svg", 1755, ""],
+  ["Miss Rose Matte Ivory Foundation", "Makeup", 1850, 18, "/assets/products/miss-rose-matte-ivory-foundation.svg", "", ""],
+  ["BB Cream", "Makeup", 1250, 18, "/assets/products/bb-cream.svg", 1125, ""],
+  ["Beige 1 BB Cream", "Makeup", 1250, 18, "/assets/products/beige-1-bb-cream.svg", "", ""],
+  ["Beige 2 BB Cream", "Makeup", 1250, 18, "/assets/products/beige-2-bb-cream.svg", "", ""],
+  ["Natural BB Cream", "Makeup", 1250, 18, "/assets/products/natural-bb-cream.svg", "", ""],
+  ["Liquid Concealer", "Makeup", 950, 18, "/assets/products/liquid-concealer.svg", "", ""],
+  ["Cossy Primer", "Makeup", 1150, 18, "/assets/products/cossy-primer.svg", 1035, ""],
+  ["Makeup Fixer", "Makeup", 1050, 18, "/assets/products/makeup-fixer.svg", "", ""],
+  ["MAC Red Lipstick", "Makeup", 4200, 24, "/assets/products/mac-red-lipstick.svg", "", ""],
+  ["MAC Red Matte Lipstick", "Makeup", 4500, 24, "/assets/products/mac-red-matte-lipstick.svg", 4050, ""],
+  ["MAC Maroon Lipstick", "Makeup", 4200, 24, "/assets/products/mac-maroon-lipstick.svg", "", ""],
+  ["Rosy Pink Lipstick", "Makeup", 850, 24, "/assets/products/rosy-pink-lipstick.svg", "", ""],
+  ["Rosy Red Lipstick", "Makeup", 850, 24, "/assets/products/rosy-red-lipstick.svg", 765, ""],
+  ["Miss Rose Nude Pink Lipstick", "Makeup", 950, 24, "/assets/products/miss-rose-nude-pink-lipstick.svg", "", ""],
+  ["Miss Rose Skin Tone Lipstick", "Makeup", 950, 24, "/assets/products/miss-rose-skin-tone-lipstick.svg", "", ""],
+  ["Miss Rose Brown Matte Lipstick", "Makeup", 950, 24, "/assets/products/miss-rose-brown-matte-lipstick.svg", 855, ""],
+  ["Huda Brown Lipstick", "Makeup", 5200, 24, "/assets/products/huda-brown-lipstick.svg", "", ""],
+  ["Huda Brown Shade Lipstick", "Makeup", 5200, 24, "/assets/products/huda-brown-shade-lipstick.svg", "", ""],
+  ["Huda Pink Fly Lipstick", "Makeup", 5200, 24, "/assets/products/huda-pink-fly-lipstick.svg", 4680, ""],
+  ["Huda Skin Shade Lipstick", "Makeup", 5200, 24, "/assets/products/huda-skin-shade-lipstick.svg", "", ""],
+  ["MAC Pink Lip Gloss", "Makeup", 3800, 24, "/assets/products/mac-pink-lip-gloss.svg", "", ""],
+  ["MAC Glossy Brown Lip Gloss", "Makeup", 3800, 24, "/assets/products/mac-glossy-brown-lip-gloss.svg", 3420, ""],
+  ["Huda Red Berry Lip Gloss", "Makeup", 4600, 24, "/assets/products/huda-red-berry-lip-gloss.svg", "", ""],
+  ["Huda Velvet Brown Lip Gloss", "Makeup", 4600, 24, "/assets/products/huda-velvet-brown-lip-gloss.svg", 4140, ""],
+  ["ELF Waterproof Liner", "Makeup", 1650, 18, "/assets/products/elf-waterproof-liner.svg", "", ""],
+  ["NYX Epic Ink Liner", "Makeup", 2100, 18, "/assets/products/nyx-epic-ink-liner.svg", "", ""],
+  ["L'Oreal Liner", "Makeup", 2200, 18, "/assets/products/l-oreal-liner.svg", "", ""],
+  ["MAC Eyeliner", "Makeup", 3900, 18, "/assets/products/mac-eyeliner.svg", "", ""],
+  ["Matte Eyeliner", "Makeup", 950, 18, "/assets/products/matte-eyeliner.svg", 855, ""],
+  ["High Volume Mascara", "Makeup", 1450, 18, "/assets/products/high-volume-mascara.svg", "", ""],
+  ["MAC Lash Waterproof Mascara", "Makeup", 4300, 18, "/assets/products/mac-lash-waterproof-mascara.svg", 3870, ""],
+  ["MARS Mascara", "Makeup", 1250, 18, "/assets/products/mars-mascara.svg", "", ""],
+  ["NARS Mascara", "Makeup", 6200, 18, "/assets/products/nars-mascara.svg", "", ""],
+  ["Dior Perfume", "Perfumes", 28500, 10, "/assets/products/dior-perfume.svg", "", ""],
+  ["J. Perfumes", "Perfumes", 4500, 10, "/assets/products/j-perfumes.svg", 4050, ""],
+  ["Janan Intense Perfume", "Perfumes", 5200, 10, "/assets/products/janan-intense-perfume.svg", "", ""],
+  ["Janan J. Perfume", "Perfumes", 4800, 10, "/assets/products/janan-j-perfume.svg", "", ""],
+  ["Zara Perfume", "Perfumes", 9800, 10, "/assets/products/zara-perfume.svg", 8820, ""],
 ];
 
 function slugify(value) {
@@ -130,7 +130,7 @@ function syncProductsFromCatalog() {
       item.adminCategory || item.category,
       Number(item.price) || 0,
       Number(item.stock) || 0,
-      item.image || "assets/user-images/images%20website__skin%20care%20items.jpg",
+      item.image || "/assets/products/skincare-essentials-set.svg",
       item.salePrice || "",
       item.description || "",
     ];
@@ -150,10 +150,10 @@ const fallbackOrders = [
 let orders = [];
 
 const categories = [
-  ["Haircare", "Shampoo and hair oil", 3, "assets/user-images/images%20website__tresemme%20shampo.jpg"],
-  ["Skincare", "Sunblock, masks, serums, lip care", 11, "assets/user-images/images%20website__skin%20care%20items.jpg"],
-  ["Makeup", "Foundation, lipsticks, gloss, eyeliner, mascara", 40, "assets/user-images/images%20website__hudas%20pink%20fly%20lipstick.jpeg"],
-  ["Perfumes", "Only uploaded perfume products", 5, "assets/user-images/images%20website__janan%20intense%20perfumes.jpg"],
+  ["Haircare", "Shampoo and hair oil", 3, "/assets/products/tresemme-shampoo.svg"],
+  ["Skincare", "Sunblock, masks, serums, lip care", 11, "/assets/products/skincare-essentials-set.svg"],
+  ["Makeup", "Foundation, lipsticks, gloss, eyeliner, mascara", 40, "/assets/products/huda-pink-fly-lipstick.svg"],
+  ["Perfumes", "Only uploaded perfume products", 5, "/assets/products/janan-intense-perfume.svg"],
 ];
 
 const reviews = [
@@ -176,6 +176,15 @@ function readWebsiteOrders() {
   return JSON.parse(localStorage.getItem(ADMIN_ORDERS_KEY) || "[]");
 }
 
+function orderItemsText(items) {
+  return (items || []).map((item) => `${item.quantity} × ${item.name}`).join(", ");
+}
+
+function escapeHtml(value) {
+  return String(value ?? "").replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[ch]));
+}
+
+// Fallback used only if the server can't be reached: whatever the browser has cached.
 function syncOrders() {
   const websiteOrders = readWebsiteOrders().map((order) => [
     order.id,
@@ -185,8 +194,54 @@ function syncOrders() {
     money(order.total || 0),
     order.phone || "",
     order.address || "",
+    order.createdAt || "",
+    orderItemsText(order.items),
   ]);
-  orders = [...websiteOrders, ...fallbackOrders];
+  const known = new Set(websiteOrders.map((row) => row[0]));
+  orders = [...websiteOrders, ...fallbackOrders.filter((row) => !known.has(row[0]))];
+}
+
+let knownOrderIds = null;
+
+// The database is the source of truth: pull the live list so orders confirmed on the site show up here.
+function loadOrdersFromServer({ quiet = true } = {}) {
+  const note = document.querySelector("[data-orders-live]");
+  return fetch("/api/admin-orders/", { headers: { Accept: "application/json" }, credentials: "same-origin" })
+    .then((res) => {
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      return res.json();
+    })
+    .then((data) => {
+      if (!data.success) throw new Error("bad response");
+      const fresh = data.orders.map((o) => [
+        o.display_id,
+        o.customer,
+        o.payment || "COD",
+        o.status || "Pending",
+        money(o.total || 0),
+        o.phone || "",
+        o.address || "",
+        o.created_at || "",
+        orderItemsText(o.items),
+      ]);
+      if (knownOrderIds) {
+        const added = fresh.filter((row) => !knownOrderIds.has(row[0]));
+        if (added.length) showToast(added.length === 1 ? `New order ${added[0][0]} from ${added[0][1]}` : `${added.length} new orders received`);
+      }
+      knownOrderIds = new Set(fresh.map((row) => row[0]));
+      orders = fresh;
+      localStorage.setItem(ADMIN_ORDERS_KEY, JSON.stringify(data.orders.map((o) => ({
+        id: o.display_id, customer: o.customer, phone: o.phone, address: o.address, payment: o.payment,
+        status: o.status, total: o.total, items: o.items, createdAt: o.created_at,
+      }))));
+      renderOrders();
+      renderMetrics();
+      if (note) note.textContent = `Live · ${orders.length} orders · updated ${new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+    })
+    .catch(() => {
+      if (note) note.textContent = "Offline · showing saved orders. Check you are still logged in.";
+      if (!quiet) showToast("Could not refresh orders from the server.");
+    });
 }
 
 function showToast(text) {
@@ -256,14 +311,14 @@ function renderOrders() {
   const statusOptions = ["Pending", "Processing", "Shipped", "Delivered"];
   const rows = orders
     .map(
-      ([id, customer, payment, status, total, phone, address]) => `
+      ([id, customer, payment, status, total, phone, address, createdAt, itemsText]) => `
         <tr>
-          <td><strong>${id}</strong></td>
-          <td>${customer}${phone || address ? `<br /><small>${phone}${phone && address ? " · " : ""}${address}</small>` : ""}</td>
-          <td>${payment}</td>
-          <td><span class="status ${statusClass(status)}">${status}</span></td>
-          <td>${total}</td>
-          <td>
+          <td data-label="Order"><strong>${escapeHtml(id)}</strong>${createdAt ? `<br /><small>${escapeHtml(new Date(createdAt).toLocaleString("en-GB", { day: "numeric", month: "short", hour: "2-digit", minute: "2-digit" }))}</small>` : ""}</td>
+          <td data-label="Customer">${escapeHtml(customer)}${phone || address ? `<br /><small>${escapeHtml(phone)}${phone && address ? " · " : ""}${escapeHtml(address)}</small>` : ""}${itemsText ? `<br /><small class="order-items">${escapeHtml(itemsText)}</small>` : ""}</td>
+          <td data-label="Payment">${escapeHtml(payment)}</td>
+          <td data-label="Status"><span class="status ${statusClass(status)}">${escapeHtml(status)}</span></td>
+          <td data-label="Total">${total}</td>
+          <td data-label="Update">
             <div class="status-update-row">
               <select data-status-select="${id}">
                 ${statusOptions.map((option) => `<option value="${option}" ${option === status ? "selected" : ""}>${option}</option>`).join("")}
@@ -433,7 +488,7 @@ function saveProductFromForm(form) {
   const name = form.elements.name.value.trim() || "New Diva Product";
   const adminCategory = form.elements.category.value;
   const existing = products.find((item) => item[0].toLowerCase() === name.toLowerCase());
-  const image = existing?.[4] || document.querySelector("[data-product-preview] img").getAttribute("src") || "assets/user-images/images%20website__skin%20care%20items.jpg";
+  const image = existing?.[4] || document.querySelector("[data-product-preview] img").getAttribute("src") || "/assets/products/skincare-essentials-set.svg";
   const row = [
     name,
     adminCategory,
@@ -721,11 +776,13 @@ function init() {
   renderChat();
   renderSales();
   bindEvents();
-  window.addEventListener("focus", () => {
-    syncOrders();
-    renderOrders();
-    renderMetrics();
+  if (window.innerWidth > 860 && window.innerWidth <= 1180) document.querySelector(".sidebar").classList.add("collapsed");
+  loadOrdersFromServer();
+  window.setInterval(() => { if (!document.hidden) loadOrdersFromServer(); }, 10000);
+  document.querySelector("[data-refresh-orders]")?.addEventListener("click", () => {
+    loadOrdersFromServer({ quiet: false }).then(() => showToast("Orders refreshed."));
   });
+  window.addEventListener("focus", () => loadOrdersFromServer());
   window.addEventListener("storage", (event) => {
     if (event.key === ADMIN_ORDERS_KEY) {
       syncOrders();

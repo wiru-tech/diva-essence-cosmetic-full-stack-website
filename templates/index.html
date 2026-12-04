@@ -14,106 +14,25 @@
     <link rel="stylesheet" href="{% static 'styles.css' %}" />
   </head>
   <body>
+    {{ catalog|json_script:"catalog-data" }}
     <script>
-      (function() {
-        const catalogItems = [
-          {% for product in products %}
-          {
-            id: "{{ product.slug }}",
-            name: "{{ product.name|escapejs }}",
-            adminCategory: "{{ product.category.name|escapejs }}",
-            section: "{{ product.section|escapejs }}",
-            category: "{{ product.category.name|escapejs }}",
-            price: {{ product.price }},
-            salePrice: {% if product.sale_price %}{{ product.sale_price }}{% else %}null{% endif %},
-            stock: {{ product.stock }},
-            image: "{% if product.image %}{% if 'assets/user-images' in product.image.name %}{% static product.image.name %}{% else %}{{ product.image.url }}{% endif %}{% else %}/static/assets/user-images/images website__skin care items.jpg{% endif %}",
-            description: "{{ product.description|escapejs }}",
-            badge: "{{ product.badge|escapejs }}",
-            deleted: false
-          }{% if not forloop.last %},{% endif %}
-          {% endfor %}
-          {% if products and deleted_products %},{% endif %}
-          {% for del_name in deleted_products %}
-          {
-            name: "{{ del_name|escapejs }}",
-            deleted: true
-          }{% if not forloop.last %},{% endif %}
-          {% endfor %}
-        ];
-        
-        localStorage.setItem('divaAdminCatalog', JSON.stringify(catalogItems));
-
-        {% if user.is_authenticated %}
-        localStorage.setItem('divaUser', JSON.stringify({
-          name: "{{ user.first_name|default:user.username|escapejs }}",
-          email: "{{ user.email|escapejs }}"
-        }));
-        {% else %}
-        localStorage.removeItem('divaUser');
-        {% endif %}
-
-        const originalSetItem = localStorage.setItem;
-        localStorage.setItem = function(key, value) {
-          originalSetItem.apply(this, arguments);
-          if (key === 'divaOrders') {
-            syncOrdersToServer(value);
-          } else if (key === 'divaUser') {
-            syncUserToServer(value);
-          }
-        };
-
-        function syncOrdersToServer(ordersJson) {
-          fetch('/api/sync-orders/', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-CSRFToken': '{{ csrf_token }}'
-            },
-            body: ordersJson
-          }).catch(err => console.error("Error syncing orders:", err));
-        }
-
-        function syncUserToServer(userJson) {
-          if (!userJson || userJson === 'null') {
-            fetch('/api/logout/', {
-              method: 'POST',
-              headers: {
-                'X-CSRFToken': '{{ csrf_token }}'
-              }
-            });
-            return;
-          }
-          const userObj = JSON.parse(userJson);
-          const pwdInput = document.querySelector('[data-login-form] input[name="password"]');
-          const pwd = pwdInput ? pwdInput.value : '';
-          fetch('/api/login-register/', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'X-CSRFToken': '{{ csrf_token }}'
-            },
-            body: JSON.stringify({
-              name: userObj.name,
-              email: userObj.email,
-              password: pwd
-            })
-          });
-        }
-      })();
+      // Only the display name of the signed-in customer is cached in the browser.
+      {% if user.is_authenticated and not user.is_staff %}
+      localStorage.setItem('divaUser', JSON.stringify({
+        name: "{{ user.first_name|default:user.username|escapejs }}",
+        email: "{{ user.email|escapejs }}"
+      }));
+      {% else %}
+      localStorage.removeItem('divaUser');
+      {% endif %}
     </script>
     <header class="site-header">
       <nav class="navbar" aria-label="Primary navigation">
         <a class="logo nav-link" href="#home" data-page="home" aria-label="Diva Essence home">
           <span class="logo-mark">DE</span>
-          <span>Diva Essence</span>
+          <span class="logo-text">Diva Essence</span>
         </a>
-        <button class="menu-toggle icon-button" type="button" aria-label="Open menu">
-          <span></span>
-          <span></span>
-          <span></span>
-        </button>
-        <div class="nav-menu">
+        <div class="nav-menu" id="nav-menu">
           <a class="nav-link active" href="#home" data-page="home">Home</a>
           <a class="nav-link" href="#reviews" data-page="reviews">Reviews</a>
           <a class="nav-link" href="#haircare" data-page="haircare">Haircare</a>
@@ -121,21 +40,21 @@
           <a class="nav-link" href="#makeup" data-page="makeup">Makeup</a>
           <a class="nav-link" href="#perfumes" data-page="perfumes">Perfumes</a>
           <a class="nav-link" href="#orders" data-page="orders">My Orders</a>
-          <button class="cart-link nav-action" type="button" data-cart-open aria-label="Open cart">
-            <span>Cart</span>
-            <span class="cart-badge" data-cart-count>0</span>
-          </button>
         </div>
         <div class="nav-tools">
           <button class="login-pill" type="button" data-login-jump>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4.4 3.6-7 8-7s8 2.6 8 7"/></svg>
             <span data-login-label>Login</span>
           </button>
           <button class="theme-toggle" type="button" aria-label="Toggle light or dark mode">
             <span class="toggle-track"><span class="toggle-thumb"></span></span>
           </button>
           <button class="cart-icon icon-button" type="button" data-cart-open aria-label="Open cart">
-            <span aria-hidden="true">🛒</span>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 4h2.2l2.1 11h10.4l2-8H6.4"/><circle cx="9" cy="19.5" r="1.4"/><circle cx="17" cy="19.5" r="1.4"/></svg>
             <span class="cart-badge" data-cart-count>0</span>
+          </button>
+          <button class="menu-toggle icon-button" type="button" aria-label="Open menu" aria-controls="nav-menu" aria-expanded="false">
+            <span></span><span></span><span></span>
           </button>
         </div>
       </nav>
@@ -144,29 +63,37 @@
     <main>
       <section class="page active" id="home" data-page-panel="home">
         <section class="hero">
-          <div class="hero-bg" aria-hidden="true">
-            <video class="hero-video" autoplay muted loop playsinline preload="metadata">
-              <source src="{% static 'assets/user-images/video/video1.mp4' %}" type="video/mp4" />
-            </video>
-          </div>
+          <div class="hero-orb orb-a" aria-hidden="true"></div>
+          <div class="hero-orb orb-b" aria-hidden="true"></div>
           <div class="hero-copy reveal">
             <p class="eyebrow">Luxury beauty atelier</p>
-            <h1>Diva Essence</h1>
-            <p class="hero-tagline">Enhancing Your Natural Glow with Luxury Care</p>
+            <h1>Diva <em>Essence</em></h1>
+            <p class="hero-tagline">Enhancing your natural glow with luxury care &mdash; curated skincare, colour, haircare and fragrance.</p>
             <div class="hero-actions">
               <a class="button primary nav-link" href="#skincare" data-page="skincare">Shop Now</a>
-              <a class="button ghost" href="#categories">Explore Categories</a>
+              <a class="button ghost" href="#categories" data-scroll="categories">Explore Categories</a>
             </div>
+            <ul class="hero-points" aria-label="Why Diva Essence">
+              <li><strong>{{ catalog|length }}</strong><span>Curated products</span></li>
+              <li><strong>COD</strong><span>Pay on delivery</span></li>
+              <li><strong>3&ndash;5 days</strong><span>Pakistan-wide</span></li>
+            </ul>
           </div>
           <div class="hero-stage reveal">
+            <div class="hero-frame">
+              <img src="{% static 'assets/photos/beauty-set.jpg' %}" alt="Diva Essence skincare and makeup collection" />
+            </div>
             <div class="floating-card hero-product perfume">
-              <img src="{% static 'assets/user-images/images website__dior perfume.jpg' %}" alt="Dior perfume bottle" />
+              <img src="{% static 'assets/photos/perfume-pink.jpg' %}" alt="Diva Essence rose perfume" />
+              <div><strong>Rose Parfum</strong><span>Perfume</span></div>
             </div>
             <div class="floating-card hero-product cream">
-              <img src="{% static 'assets/user-images/images website__joseon skin care.jpg' %}" alt="Beauty of Joseon skincare product" />
+              <img src="{% static 'assets/photos/serum-peach.jpg' %}" alt="Face serum" />
+              <div><strong>Face Serum</strong><span>Skincare</span></div>
             </div>
             <div class="floating-card hero-product makeup">
-              <img src="{% static 'assets/user-images/images website__miss rose beige 1 foundation.jpeg' %}" alt="Miss Rose foundation product" />
+              <img src="{% static 'assets/photos/lipstick-rosy-pink.jpg' %}" alt="Pink lipstick" />
+              <div><strong>Pink Lipstick</strong><span>Makeup</span></div>
             </div>
           </div>
         </section>
@@ -175,11 +102,19 @@
           <div class="ticker-track" data-showcase></div>
         </section>
 
+        <section class="home-featured">
+          <div class="section-head reveal">
+            <p class="eyebrow">Most loved</p>
+            <h2>Bestsellers &amp; current offers</h2>
+          </div>
+          <div class="product-grid" data-featured-grid></div>
+        </section>
+
         <section class="essence-journey reveal">
           <div class="journey-collage" aria-label="Diva Essence beauty moments">
-            <img class="journey-img main" src="{% static 'assets/user-images/images website__skin care items.jpg' %}" alt="Skincare essentials set" />
-            <img class="journey-img top" src="{% static 'assets/user-images/images website__hudas pink fly lipstick.jpeg' %}" alt="Huda pink lipstick" />
-            <img class="journey-img bottom" src="{% static 'assets/user-images/images website__coconut oil haircare.jpg' %}" alt="Coconut hair oil" />
+            <img class="journey-img main" src="{% static 'assets/photos/hero.jpg' %}" alt="Diva Essence products on a marble counter" />
+            <img class="journey-img top" src="{% static 'assets/photos/lipstick-rosy-pink.jpg' %}" alt="Pink lipstick" />
+            <img class="journey-img bottom" src="{% static 'assets/photos/hair-oil.jpg' %}" alt="Coconut hair oil" />
             <div class="journey-seal">
               <span>DE</span>
               <small>Luxury Glow</small>
@@ -193,18 +128,9 @@
               polished hair, graceful fragrance, and makeup that feels quietly luxurious.
             </p>
             <div class="journey-stats" aria-label="Diva Essence highlights">
-              <div>
-                <strong>24+</strong>
-                <span>Luxury picks</span>
-              </div>
-              <div>
-                <strong>2500+</strong>
-                <span>Happy clients</span>
-              </div>
-              <div>
-                <strong>89%</strong>
-                <span>Satisfaction</span>
-              </div>
+              <div><strong>{{ catalog|length }}</strong><span>Luxury picks</span></div>
+              <div><strong>2500+</strong><span>Happy clients</span></div>
+              <div><strong>89%</strong><span>Satisfaction</span></div>
             </div>
             <a class="button small nav-link" href="#skincare" data-page="skincare">Start Your Ritual</a>
           </div>
@@ -212,44 +138,39 @@
 
         <section class="category-strip" id="categories">
           <article class="category-panel reveal">
-            <img src="{% static 'assets/user-images/images website__mac red matte lipstick.jpeg' %}" alt="MAC red matte lipstick" />
+            <img src="{% static 'assets/photos/eyeshadow.jpg' %}" alt="Eyeshadow palette" />
             <div>
               <p class="eyebrow">Color ritual</p>
               <h2>Makeup that catches the light</h2>
               <p>Soft-focus complexion, satin lips, and sculpted eyes in a curated luxury edit.</p>
-              <a class="button small nav-link" href="#makeup" data-page="makeup">Makeup</a>
+              <a class="button small nav-link" href="#makeup" data-page="makeup">Shop Makeup</a>
             </div>
           </article>
           <article class="category-panel reverse reveal">
-            <img src="{% static 'assets/user-images/images website__face serums.jpg' %}" alt="Face serum skincare products" />
+            <img src="{% static 'assets/photos/face-cream.jpg' %}" alt="Face cream" />
             <div>
               <p class="eyebrow">Daily radiance</p>
               <h2>Skincare with a velvet finish</h2>
               <p>Layer gentle cleansers, polished scrubs, and replenishing masks for a healthy glow.</p>
-              <a class="button small nav-link" href="#skincare" data-page="skincare">Skincare</a>
+              <a class="button small nav-link" href="#skincare" data-page="skincare">Shop Skincare</a>
             </div>
           </article>
-          <article class="category-panel haircare-feature reveal">
-            <div class="category-3d-scene" aria-hidden="true">
-              <div class="mini-product bottle-tall"></div>
-              <div class="mini-product bottle-round"></div>
-              <div class="mini-product serum-drop"></div>
-            </div>
-            <img src="{% static 'assets/user-images/images website__tresemme shampo.jpg' %}" alt="Tresemme shampoo bottle" />
+          <article class="category-panel reveal">
+            <img src="{% static 'assets/photos/hair-mask.jpg' %}" alt="Hair mask" />
             <div>
               <p class="eyebrow">Silk hair ritual</p>
               <h2>Haircare for glossy movement</h2>
               <p>Discover shampoos, conditioners, and shine serums designed for soft salon polish.</p>
-              <a class="button small nav-link" href="#haircare" data-page="haircare">Haircare</a>
+              <a class="button small nav-link" href="#haircare" data-page="haircare">Shop Haircare</a>
             </div>
           </article>
-          <article class="category-panel reveal">
-            <img src="{% static 'assets/user-images/images website__zara perfume.jpg' %}" alt="Zara perfume bottle" />
+          <article class="category-panel reverse reveal">
+            <img src="{% static 'assets/photos/banner-perfume.jpg' %}" alt="Diva Essence eau de parfum" />
             <div>
               <p class="eyebrow">Signature aura</p>
               <h2>Perfumes with quiet drama</h2>
               <p>Build an intimate fragrance wardrobe from floral musks to ambered evening notes.</p>
-              <a class="button small nav-link" href="#perfumes" data-page="perfumes">Perfumes</a>
+              <a class="button small nav-link" href="#perfumes" data-page="perfumes">Shop Perfumes</a>
             </div>
           </article>
         </section>
@@ -376,6 +297,17 @@
         <div data-orders-empty class="orders-empty" hidden>You haven't placed any orders yet. Once you do, they'll show up here with live status updates.</div>
         <div data-my-orders-list class="my-orders-list"></div>
       </section>
+      <section class="page privacy-page" id="privacy" data-page-panel="privacy">
+        <div class="page-heading">
+          <p class="eyebrow">Legal</p>
+          <h1>Privacy Policy</h1>
+        </div>
+        <div class="legal-card">
+          <p>Diva Essence collects only the details needed to process your order: your name, phone number, delivery address and, if you create a Glow account, your email address.</p>
+          <p>We use this information to deliver your order and to let you track it under My Orders. We never sell your personal information. Payment is Cash on Delivery, so we do not store card details.</p>
+          <p>Questions or deletion requests? Email <a href="mailto:hello@divaessence.example">hello@divaessence.example</a>.</p>
+        </div>
+      </section>
     </main>
 
     <aside class="cart-drawer" aria-hidden="true">
@@ -479,7 +411,7 @@
       <nav aria-label="Footer navigation">
         <a href="#home" class="nav-link" data-page="home">About Diva Essence</a>
         <a href="mailto:hello@divaessence.example">Contact</a>
-        <a href="#privacy">Privacy Policy</a>
+        <a href="#privacy" class="nav-link" data-page="privacy">Privacy Policy</a>
       </nav>
       <div class="socials" aria-label="Social links">
         <a href="#" aria-label="Pinterest">P</a>

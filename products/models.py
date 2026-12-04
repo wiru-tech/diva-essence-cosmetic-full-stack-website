@@ -1,3 +1,5 @@
+from django.core.exceptions import ValidationError
+from django.core.validators import MinValueValidator
 from django.db import models
 from django.utils.text import slugify
 
@@ -18,13 +20,23 @@ class Product(models.Model):
     description = models.TextField(blank=True)
     brand = models.CharField(max_length=100, default="Diva Essence")
     image = models.ImageField(upload_to='products/', null=True, blank=True)
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    sale_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True)
-    stock = models.IntegerField(default=18)
+    price = models.DecimalField(max_digits=10, decimal_places=2, validators=[MinValueValidator(0)])
+    sale_price = models.DecimalField(max_digits=10, decimal_places=2, null=True, blank=True, validators=[MinValueValidator(0)])
+    stock = models.IntegerField(default=18, validators=[MinValueValidator(0)])
     badge = models.CharField(max_length=50, blank=True)
     rating = models.FloatField(default=4.8)
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
+
+    def clean(self):
+        super().clean()
+        if self.sale_price is not None and self.price is not None and self.sale_price >= self.price:
+            raise ValidationError({'sale_price': 'Sale price must be lower than the regular price.'})
+
+    @property
+    def current_price(self):
+        """Price a customer actually pays right now."""
+        return self.sale_price if self.sale_price is not None else self.price
 
     @property
     def slug(self):
